@@ -1,0 +1,5 @@
+{
+  "name": "Carga360",
+  "description": "A professional logistics and route management dashboard using Next.js 15, Supabase, and Tailwind CSS.",
+  "requestFramePermissions": []
+}
