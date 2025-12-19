@@ -42,6 +42,52 @@ function MapBounds({ drivers }: { drivers: Driver[] }) {
   return null;
 }
 
+// --- Componente para Invalidar el Tamaño del Mapa (fix para modales/tabs ocultos) ---
+function MapResizeHandler() {
+  const map = useMap();
+  
+  useEffect(() => {
+    // Invalidar el tamaño inmediatamente al montar
+    const invalidateSize = () => {
+      map.invalidateSize();
+    };
+    
+    // Invalidar múltiples veces para asegurar que funcione
+    invalidateSize();
+    setTimeout(invalidateSize, 0);
+    setTimeout(invalidateSize, 100);
+    setTimeout(invalidateSize, 300);
+    setTimeout(invalidateSize, 500);
+    
+    // Invalidar el tamaño cuando cambia el tamaño de la ventana
+    const handleResize = () => {
+      map.invalidateSize();
+    };
+    
+    window.addEventListener('resize', handleResize);
+    
+    // Usar ResizeObserver para detectar cambios en el contenedor del mapa
+    const mapContainer = map.getContainer();
+    let resizeObserver: ResizeObserver | null = null;
+    
+    if (typeof ResizeObserver !== 'undefined' && mapContainer) {
+      resizeObserver = new ResizeObserver(() => {
+        map.invalidateSize();
+      });
+      resizeObserver.observe(mapContainer);
+    }
+    
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+    };
+  }, [map]);
+  
+  return null;
+}
+
 // --- Generador de Iconos SVG Base64 (Infalible) ---
 const getIconUrl = (color: string) => {
     const svg = `
@@ -123,6 +169,7 @@ export default function FleetMap({ drivers, interactive = true, className }: Fle
                 url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
             />
             
+            <MapResizeHandler />
             <MapBounds drivers={activeDrivers} />
             
             {activeDrivers.map((driver) => (

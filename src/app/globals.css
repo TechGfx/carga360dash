@@ -72,8 +72,17 @@
     padding: 0 !important;
     margin: 0 !important;
     display: block !important;
+    width: 256px !important;
+    height: 256px !important;
     /* Truco técnico: borde transparente para unir tiles */
     outline: 1px solid transparent; 
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}
+
+/* Asegurar que no haya espacios entre tiles */
+.leaflet-tile-container {
+    opacity: 1 !important;
 }
 
 /* Asegurar que el z-index de los iconos no rompa con Tailwind */
