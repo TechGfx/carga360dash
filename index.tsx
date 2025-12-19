@@ -1,30 +1,36 @@
-
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import RootLayout from './src/app/layout';
-import DashboardLayout from './src/app/dashboard/layout';
-import DashboardPage from './src/app/dashboard/page';
-import DriversPage from './src/app/dashboard/drivers/page';
-import RoutesPage from './src/app/dashboard/routes/page';
-import VehiclesPage from './src/app/dashboard/vehicles/page';
-// New Pages
-import ManifestsPage from './src/app/dashboard/manifests/page';
-import RemesasPage from './src/app/dashboard/remesas/page'; 
-import InvoicingPage from './src/app/dashboard/invoicing/page'; 
-import SettingsPage from './src/app/dashboard/settings/page';
-import MaintenancePage from './src/app/dashboard/maintenance/page';
-import AssistantPage from './src/app/dashboard/assistant/page'; 
-import ReportsPage from './src/app/dashboard/reportes/page'; 
-import HRPage from './src/app/dashboard/hr/page';
-import CostsPage from './src/app/dashboard/costs/page';
-import WalletPage from './src/app/dashboard/wallet/page'; 
-import CompliancePage from './src/app/dashboard/compliance/page'; // NEW
-// Public Pages
-import TrackingPage from './src/app/tracking/page';
-// Auth
-import LoginPage from './src/app/login/page';
-import { createClient } from './src/lib/supabase';
 import { Loader2 } from 'lucide-react';
+
+// Layouts
+import RootLayout from '@/app/layout';
+import DashboardLayout from '@/app/dashboard/layout';
+
+// Main Pages
+import DashboardPage from '@/app/dashboard/page';
+import DriversPage from '@/app/dashboard/drivers/page';
+import RoutesPage from '@/app/dashboard/routes/page';
+import VehiclesPage from '@/app/dashboard/vehicles/page';
+
+// New Pages
+import ManifestsPage from '@/app/dashboard/manifests/page';
+import RemesasPage from '@/app/dashboard/remesas/page'; 
+import InvoicingPage from '@/app/dashboard/invoicing/page'; 
+import SettingsPage from '@/app/dashboard/settings/page';
+import MaintenancePage from '@/app/dashboard/maintenance/page';
+import AssistantPage from '@/app/dashboard/assistant/page'; 
+import ReportsPage from '@/app/dashboard/reportes/page'; 
+import HRPage from '@/app/dashboard/hr/page';
+import CostsPage from '@/app/dashboard/costs/page';
+import WalletPage from '@/app/dashboard/wallet/page'; 
+import CompliancePage from '@/app/dashboard/compliance/page';
+
+// Public Pages
+import TrackingPage from '@/app/tracking/page';
+
+// Auth & Libs
+import LoginPage from '@/app/login/page';
+import { createClient } from '@/lib/supabase';
 
 const App = () => {
   // #region agent log
