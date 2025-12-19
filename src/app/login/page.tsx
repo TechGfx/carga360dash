@@ -105,7 +105,8 @@ export default function LoginPage() {
               onSubmit={handleLogin} 
               onClick={(e) => {
                 // #region agent log
-                fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'src/app/login/page.tsx:99',message:'Form clicked',data:{target:e.target},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'F'})}).catch(()=>{});
+                const target = e.target as HTMLElement;
+                fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'src/app/login/page.tsx:99',message:'Form clicked',data:{targetTagName:target?.tagName,targetId:target?.id,targetClassName:target?.className},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'F'})}).catch(()=>{});
                 // #endregion
               }}
               className="space-y-5">

@@ -490,9 +490,9 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Map Area */}
-                <div className="flex-1 relative bg-slate-900">
+                <div className="flex-1 relative bg-slate-900 min-h-0">
                     {isMonitorOpen && (
-                      <FleetMap key={`dashboard-map-interactive-${mapKey}`} drivers={monitorDrivers} interactive={true} />
+                      <FleetMap key={`dashboard-map-interactive-${mapKey}`} drivers={monitorDrivers} interactive={true} className="absolute inset-0" />
                     )}
                     
                     {/* Selected Driver Overlay Panel */}
