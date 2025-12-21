@@ -54,7 +54,7 @@ function NotificationBell() {
   }, []);
 
   return (
-    <div className="relative" ref={bellRef}>
+    <div className="relative" ref={bellRef} suppressHydrationWarning>
       <Button
         variant="ghost"
         size="icon"
@@ -124,7 +124,7 @@ function UserMenu({ email, initials }: { email: string, initials: string }) {
   }, []);
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative" ref={menuRef} suppressHydrationWarning>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
@@ -132,13 +132,13 @@ function UserMenu({ email, initials }: { email: string, initials: string }) {
             isOpen ? "bg-slate-50 dark:bg-white/10" : "hover:bg-slate-50 dark:hover:bg-white/5"
         )}
       >
-        <div className="text-right hidden md:block">
+        <div className="text-right hidden md:block" suppressHydrationWarning>
             <p className="text-sm font-black leading-none text-slate-800 dark:text-white transition-colors">
                 {email}
             </p>
             <p className="text-[10px] text-slate-500 dark:text-blue-200/80 font-bold uppercase tracking-widest mt-1">Administrador</p>
         </div>
-        <div className="relative">
+        <div className="relative" suppressHydrationWarning>
             <div className="h-9 w-9 rounded-full bg-[#0C4A6E] flex items-center justify-center text-white font-bold shadow-md ring-2 ring-white dark:ring-[#0F172A] shrink-0 uppercase transition-transform group-hover:scale-105">
                 {initials}
             </div>
@@ -243,7 +243,7 @@ function DashboardLayoutContent({
           </Link>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-8 px-4 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800">
+        <div className="flex-1 overflow-y-auto py-8 px-4 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800" suppressHydrationWarning>
           <nav className="grid items-start px-2 text-sm font-medium space-y-1">
             
             <Link 
@@ -256,7 +256,7 @@ function DashboardLayoutContent({
               <span className="font-black text-[#0C4A6E] dark:text-white uppercase tracking-[0.15em] text-xs">Dashboard</span>
             </Link>
             
-            <div className="text-[10px] font-black text-slate-400 dark:text-white/20 uppercase tracking-[0.25em] mt-8 mb-4 pl-4">Inteligencia</div>
+            <div className="text-[10px] font-black text-slate-400 dark:text-white/20 uppercase tracking-[0.25em] mt-8 mb-4 pl-4" suppressHydrationWarning>Inteligencia</div>
             
             <Link 
               href="/dashboard/assistant"
@@ -271,7 +271,7 @@ function DashboardLayoutContent({
               </div>
             </Link>
 
-            <div className="text-[10px] font-black text-slate-400 dark:text-white/20 uppercase tracking-[0.25em] mt-8 mb-4 pl-4">Operación</div>
+            <div className="text-[10px] font-black text-slate-400 dark:text-white/20 uppercase tracking-[0.25em] mt-8 mb-4 pl-4" suppressHydrationWarning>Operación</div>
             <NavItem href="/dashboard/manifests" icon={<FileText className="h-4 w-4" />} label="Manifiestos" onClick={() => window.innerWidth < 1024 && closeSidebar()} />
             <NavItem href="/dashboard/remesas" icon={<Package className="h-4 w-4" />} label="Remesas" onClick={() => window.innerWidth < 1024 && closeSidebar()} />
             <NavItem href="/dashboard/costs" icon={<Coins className="h-4 w-4" />} label="Costos de Viaje" onClick={() => window.innerWidth < 1024 && closeSidebar()} />
@@ -281,7 +281,7 @@ function DashboardLayoutContent({
             <NavItem href="/dashboard/compliance" icon={<ShieldAlert className="h-4 w-4" />} label="Módulo LA/FT" onClick={() => window.innerWidth < 1024 && closeSidebar()} />
             <NavItem href="/dashboard/reportes" icon={<FileSpreadsheet className="h-4 w-4" />} label="Reportes & CSV" onClick={() => window.innerWidth < 1024 && closeSidebar()} />
             
-            <div className="text-[10px] font-black text-slate-400 dark:text-white/20 uppercase tracking-[0.25em] mt-10 mb-4 pl-4">Flota</div>
+            <div className="text-[10px] font-black text-slate-400 dark:text-white/20 uppercase tracking-[0.25em] mt-10 mb-4 pl-4" suppressHydrationWarning>Flota</div>
             <NavItem href="/dashboard/drivers" icon={<Users className="h-4 w-4" />} label="Conductores" onClick={() => window.innerWidth < 1024 && closeSidebar()} />
             <NavItem href="/dashboard/vehicles" icon={<Truck className="h-4 w-4" />} label="Vehículos" onClick={() => window.innerWidth < 1024 && closeSidebar()} />
             <NavItem href="/dashboard/routes" icon={<Navigation className="h-4 w-4" />} label="Rutas" onClick={() => window.innerWidth < 1024 && closeSidebar()} />
@@ -289,7 +289,7 @@ function DashboardLayoutContent({
           </nav>
         </div>
         
-        <div className="p-6 border-t border-slate-100 dark:border-white/10 mt-auto bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="p-6 border-t border-slate-100 dark:border-white/10 mt-auto bg-slate-50/50 dark:bg-slate-900/50" suppressHydrationWarning>
             <Link 
                 href="/logout" 
                 className="flex items-center gap-3 px-4 py-3 text-[11px] font-black rounded-xl text-red-600 hover:text-white hover:bg-red-600 transition-all group uppercase tracking-[0.2em] border border-red-500/40 bg-white dark:bg-transparent shadow-sm"
@@ -305,6 +305,7 @@ function DashboardLayoutContent({
           "flex flex-1 flex-col transition-all duration-300 ease-in-out w-full relative z-10",
           isSidebarOpen ? "lg:pl-64" : "lg:pl-0"
         )}
+        suppressHydrationWarning
       >
         <header className="sticky top-0 z-20 flex h-20 items-center gap-4 border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0F172A]/80 px-6 lg:px-8 backdrop-blur-xl w-full shadow-sm transition-colors">
           <Button 
@@ -366,8 +367,9 @@ function NavItem({ href, icon, label, onClick }: { href: string; icon: React.Rea
       className={cn(
         "flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200 group text-slate-500 dark:text-slate-400 hover:text-[#0C4A6E] dark:hover:text-white hover:bg-[#0C4A6E]/5 dark:hover:bg-white/5 relative overflow-hidden"
       )}
+      suppressHydrationWarning
     >
-      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-0 bg-[#EB590C] rounded-r-full group-hover:h-1/2 transition-all duration-300"></div>
+      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-0 bg-[#EB590C] rounded-r-full group-hover:h-1/2 transition-all duration-300" suppressHydrationWarning></div>
       
       <span className="shrink-0 transition-all duration-200 group-hover:scale-110">
         {icon}

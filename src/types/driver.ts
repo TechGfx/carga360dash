@@ -19,6 +19,10 @@ export interface Driver {
     lng: number;
     lastUpdated?: string;
   };
+  // Vehicle info from join (for monitor display)
+  vehiculo_placa?: string;
+  vehiculo_marca?: string;
+  vehiculo_modelo?: number;
 }
 
 export type DriverFormData = Omit<Driver, 'id' | 'created_at' | 'location'>;

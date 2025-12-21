@@ -63,6 +63,13 @@
     height: 100% !important;
     background-color: #020617 !important;
     z-index: 1;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+/* Asegurar que el contenedor del mapa tenga dimensiones válidas */
+.leaflet-container.leaflet-touch {
+    touch-action: pan-x pan-y;
 }
 
 /* Forzar tiles sin rejilla */
@@ -74,8 +81,9 @@
     display: block !important;
     width: 256px !important;
     height: 256px !important;
-    /* Truco técnico: borde transparente para unir tiles */
-    outline: 1px solid transparent; 
+    /* Eliminar cualquier borde o outline que cause espacios */
+    outline: none !important;
+    border: none !important;
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
 }
@@ -83,6 +91,30 @@
 /* Asegurar que no haya espacios entre tiles */
 .leaflet-tile-container {
     opacity: 1 !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+/* Asegurar que los panes de Leaflet tengan el z-index correcto */
+.leaflet-tile-pane {
+    z-index: 2;
+}
+
+.leaflet-overlay-pane {
+    z-index: 4;
+}
+
+.leaflet-marker-pane {
+    z-index: 600;
+}
+
+.leaflet-tooltip-pane {
+    z-index: 650;
+}
+
+.leaflet-popup-pane {
+    z-index: 700;
 }
 
 /* Asegurar que el z-index de los iconos no rompa con Tailwind */

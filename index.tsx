@@ -33,32 +33,20 @@ import LoginPage from '@/app/login/page';
 import { createClient } from '@/lib/supabase';
 
 const App = () => {
-  // #region agent log
-  fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:29',message:'App component initialized',data:{hasWindow:typeof window !== 'undefined',currentHash:typeof window !== 'undefined' ? window.location.hash : 'no window'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-  // #endregion
   // 1. Initialize from Hash to avoid path issues in sandboxed environments
   // If hash is empty (e.g. site root), default to '/'
   const [currentPath, setCurrentPath] = useState(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.hash.slice(1) || '/';
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:36',message:'Initial path set from hash',data:{initialPath:path,hash:window.location.hash,pathname:window.location.pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-      // #endregion
       return path;
     }
     return '/';
   });
 
   useEffect(() => {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:39',message:'Setting up event listeners for navigation',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
-    // #endregion
     const handleNavigate = (event: Event) => {
       const customEvent = event as CustomEvent<string>;
       const path = customEvent.detail;
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:42',message:'Navigate event received',data:{path},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
-      // #endregion
       // Update State immediately
       setCurrentPath(path);
       
@@ -71,17 +59,11 @@ const App = () => {
     const handleHashChange = () => {
       // Handle browser Back/Forward buttons or manual hash changes
       const newPath = window.location.hash.slice(1) || '/';
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:57',message:'Hash change event received',data:{newPath},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
-      // #endregion
       setCurrentPath(newPath);
     };
 
     window.addEventListener('navigate', handleNavigate);
     window.addEventListener('hashchange', handleHashChange);
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:65',message:'Event listeners registered successfully',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
-    // #endregion
     
     return () => {
       window.removeEventListener('navigate', handleNavigate);
@@ -230,25 +212,10 @@ const App = () => {
   );
 };
 
-// #region agent log
-fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:209',message:'Attempting to mount React - checking for root element',data:{hasWindow:typeof window !== 'undefined',rootExists:typeof document !== 'undefined' && !!document.getElementById('root')},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-// #endregion
 const rootElement = document.getElementById('root');
 if (!rootElement) {
-  // #region agent log
-  fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:212',message:'ERROR: root element not found',data:{bodyHTML:typeof document !== 'undefined' ? document.body?.innerHTML?.substring(0,200) : 'no document'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-  // #endregion
   console.error('Root element not found!');
   throw new Error('Root element #root not found');
 }
-// #region agent log
-fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:219',message:'Root element found, creating React root',data:{rootElementId:rootElement.id},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-// #endregion
 const root = createRoot(rootElement);
-// #region agent log
-fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:222',message:'React root created, rendering App component',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-// #endregion
 root.render(<App />);
-// #region agent log
-fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:225',message:'App component rendered successfully',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-// #endregion
