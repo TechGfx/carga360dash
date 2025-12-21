@@ -2,6 +2,7 @@
 import React from "react";
 import { cn } from "../lib/utils";
 import "./globals.css";
+import "leaflet/dist/leaflet.css";
 import { ThemeProvider } from "../lib/contexts/ThemeContext";
 
 export const metadata = {

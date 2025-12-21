@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Search, ArrowRight, Package, Truck, MapPin, CheckCircle2, AlertCircle, Loader2, Container, User, Navigation } from "lucide-react";
 import { LogoFull } from "../../components/ui/logo";
 import { Button } from "../../components/ui/button";
@@ -13,6 +13,21 @@ import { getDrivers } from "../../lib/services/drivers"; // Importar Conductores
 import { Shipment } from "../../types/shipment";
 import { Remesa } from "../../types/remesa";
 import Link from "../../lib/link";
+
+// Componente para mostrar el año (solo en cliente para evitar problemas de hidratación)
+function FooterYear() {
+  const [year, setYear] = useState<number>(2024);
+  
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+  
+  return (
+    <footer className="bg-white border-t py-8 text-center text-slate-400 text-sm">
+      <p>© {year} Carga360. Plataforma de Logística Inteligente.</p>
+    </footer>
+  );
+}
 
 // Unified Interface for UI Display
 interface TrackingResult {
@@ -41,6 +56,11 @@ export default function TrackingPage() {
   const [result, setResult] = useState<TrackingResult | null>(null);
   const [error, setError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,11 +184,26 @@ export default function TrackingPage() {
 
   // Helper para construir la línea de tiempo basada en el estado unificado
   const getTimelineSteps = (result: TrackingResult): TimelineStep[] => {
+    // Formatear fecha de manera consistente (sin usar toLocaleString para evitar problemas de hidratación)
+    const formatDate = (dateString: string) => {
+      try {
+        const date = new Date(dateString);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+      } catch {
+        return dateString;
+      }
+    };
+
     const steps: TimelineStep[] = [
       {
         title: "Orden Registrada",
         description: "Documentación generada en sistema.",
-        date: new Date(result.date).toLocaleString(),
+        date: formatDate(result.date),
         status: 'completed',
         icon: Package
       },
@@ -203,8 +238,10 @@ export default function TrackingPage() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
       {/* Header */}
-      <header className="bg-white border-b px-6 py-4 flex justify-between items-center sticky top-0 z-50">
-        <LogoFull />
+      <header className="bg-white border-b px-6 py-4 flex justify-between items-center sticky top-0 z-50" suppressHydrationWarning>
+        <div className="[&_*]:!text-slate-900">
+          <LogoFull lightMode={false} />
+        </div>
         <Link href="/login" className="text-sm font-medium text-primary hover:underline">
           Acceso Corporativo &rarr;
         </Link>
@@ -250,8 +287,8 @@ export default function TrackingPage() {
         </div>
 
         {/* Results Section */}
-        <div className="flex-1 max-w-4xl w-full mx-auto p-6 -mt-8 relative z-20 mb-10">
-            {hasSearched && !loading && !result && (
+        <div className="flex-1 max-w-4xl w-full mx-auto p-6 -mt-8 relative z-20 mb-10" suppressHydrationWarning>
+            {isMounted && hasSearched && !loading && !result && (
                 <div className="bg-white rounded-xl shadow-lg border border-red-100 p-8 text-center animate-in fade-in slide-in-from-bottom-4">
                     <div className="mx-auto w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4">
                         <AlertCircle className="h-8 w-8 text-red-500" />
@@ -263,7 +300,7 @@ export default function TrackingPage() {
                 </div>
             )}
 
-            {result && (
+            {isMounted && result && (
                 <div className="bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
                     {/* Shipment Header */}
                     <div className="bg-slate-50 border-b p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -323,7 +360,7 @@ export default function TrackingPage() {
 
                     {/* Timeline Area */}
                     <div className="p-8 bg-white">
-                        <h3 className="font-bold text-lg mb-6 flex items-center gap-2">
+                        <h3 className="font-bold text-lg mb-6 flex items-center gap-2 text-slate-900">
                             <MapPin className="h-5 w-5 text-primary" /> Seguimiento del Envío
                         </h3>
                         <div className="pl-2">
@@ -344,9 +381,7 @@ export default function TrackingPage() {
         </div>
       </main>
 
-      <footer className="bg-white border-t py-8 text-center text-slate-400 text-sm">
-        <p>© {new Date().getFullYear()} Carga360. Plataforma de Logística Inteligente.</p>
-      </footer>
+      <FooterYear />
     </div>
   );
 }

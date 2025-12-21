@@ -1,6 +1,6 @@
 
 import React, { useEffect, useMemo, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { Driver } from '../../types/driver';
 import { Badge } from '../ui/badge';
@@ -14,6 +14,8 @@ interface FleetMapProps {
   drivers: Driver[];
   interactive?: boolean; // Prop para controlar si es mapa completo o solo visualización de fondo
   className?: string;
+  selectedDriverId?: string | null; // ID del driver seleccionado
+  onDriverDeselect?: () => void; // Callback para deseleccionar el driver
 }
 
 // --- Componente para Auto-Centrar el Mapa ---
@@ -47,38 +49,89 @@ function MapResizeHandler() {
   const map = useMap();
   
   useEffect(() => {
-    // Invalidar el tamaño inmediatamente al montar
-    const invalidateSize = () => {
-      map.invalidateSize();
+    let isMounted = true;
+    let timeouts: NodeJS.Timeout[] = [];
+    
+    // Función segura para invalidar el tamaño, verificando que el mapa esté listo
+    const safeInvalidateSize = () => {
+      if (!isMounted) return;
+      
+      try {
+        // Verificar que el mapa esté completamente inicializado
+        const container = map.getContainer();
+        if (!container) return;
+        
+        // Verificar que el contenedor tenga dimensiones válidas
+        const rect = container.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        
+        // Verificar que el mapa tenga el método invalidateSize disponible
+        if (typeof map.invalidateSize !== 'function') return;
+        
+        map.invalidateSize();
+      } catch (error) {
+        // Silenciar errores si el mapa aún no está listo
+        // El error puede ocurrir si el mapa no está completamente inicializado
+      }
     };
     
-    // Invalidar múltiples veces para asegurar que funcione
-    invalidateSize();
-    setTimeout(invalidateSize, 0);
-    setTimeout(invalidateSize, 100);
-    setTimeout(invalidateSize, 300);
-    setTimeout(invalidateSize, 500);
+    // Esperar a que el mapa esté completamente cargado usando whenReady
+    map.whenReady(() => {
+      if (!isMounted) return;
+      
+      // Invalidar inmediatamente después de que el mapa esté listo
+      safeInvalidateSize();
+      
+      // Invalidar con delays adicionales para asegurar que funcione en modales
+      timeouts.push(setTimeout(safeInvalidateSize, 100));
+      timeouts.push(setTimeout(safeInvalidateSize, 300));
+      timeouts.push(setTimeout(safeInvalidateSize, 500));
+    });
+    
+    // También escuchar el evento 'load' del mapa como respaldo
+    const handleMapLoad = () => {
+      if (isMounted) {
+        safeInvalidateSize();
+      }
+    };
+    
+    map.on('load', handleMapLoad);
     
     // Invalidar el tamaño cuando cambia el tamaño de la ventana
     const handleResize = () => {
-      map.invalidateSize();
+      if (isMounted) {
+        safeInvalidateSize();
+      }
     };
     
     window.addEventListener('resize', handleResize);
     
     // Usar ResizeObserver para detectar cambios en el contenedor del mapa
+    // Usar un debounce para evitar llamadas excesivas
+    let resizeTimeout: NodeJS.Timeout | null = null;
     const mapContainer = map.getContainer();
     let resizeObserver: ResizeObserver | null = null;
     
     if (typeof ResizeObserver !== 'undefined' && mapContainer) {
       resizeObserver = new ResizeObserver(() => {
-        map.invalidateSize();
+        if (!isMounted) return;
+        // Debounce para evitar llamadas excesivas
+        if (resizeTimeout) clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+          if (isMounted) {
+            safeInvalidateSize();
+          }
+        }, 150);
       });
       resizeObserver.observe(mapContainer);
     }
     
     return () => {
+      isMounted = false;
+      timeouts.forEach(timeout => clearTimeout(timeout));
+      if (resizeTimeout) clearTimeout(resizeTimeout);
       window.removeEventListener('resize', handleResize);
+      map.off('load', handleMapLoad);
       if (resizeObserver) {
         resizeObserver.disconnect();
       }
@@ -98,11 +151,25 @@ const getIconUrl = (color: string) => {
     return `data:image/svg+xml;base64,${btoa(svg)}`;
 };
 
-const createDriverIcon = (driver: Driver) => {
+const createDriverIcon = (driver: Driver, isSelected: boolean = false) => {
     let color = "#64748b"; // slate
     if (driver.estado === 'activo') color = "#10b981"; // emerald
     else if (driver.estado === 'en_ruta') color = "#3b82f6"; // blue
     else if (driver.estado === 'mantenimiento') color = "#f59e0b"; // amber
+
+    // Si está seleccionado, usar un color más brillante y tamaño más grande
+    if (isSelected) {
+        const selectedColor = color === "#64748b" ? "#fbbf24" : color; // amarillo si es slate
+        return L.icon({
+            iconUrl: getIconUrl(selectedColor),
+            iconSize: [50, 50], // Más grande cuando está seleccionado
+            iconAnchor: [25, 50],
+            popupAnchor: [0, -48],
+            shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+            shadowSize: [51, 51],
+            shadowAnchor: [12, 51]
+        });
+    }
 
     return L.icon({
         iconUrl: getIconUrl(color),
@@ -115,7 +182,234 @@ const createDriverIcon = (driver: Driver) => {
     });
 };
 
-export default function FleetMap({ drivers, interactive = true, className }: FleetMapProps) {
+// Componente para un Marker con referencia al mapa
+function MarkerWithRef({ driver, isSelected, selectedDriverId, onDriverDeselect, interactive }: { 
+    driver: Driver, 
+    isSelected: boolean, 
+    selectedDriverId: string | null | undefined,
+    onDriverDeselect?: () => void,
+    interactive: boolean 
+}) {
+    const map = useMap();
+    const markerRef = useRef<L.Marker | null>(null);
+
+    useEffect(() => {
+        if (markerRef.current) {
+            // Guardar referencia al marcador en el mapa
+            if (!(map as any).markerRefs) {
+                (map as any).markerRefs = new Map();
+            }
+            (map as any).markerRefs.set(driver.id, markerRef.current);
+        }
+    }, [map, driver.id]);
+
+    return (
+        <Marker 
+            ref={markerRef}
+            position={[driver.location!.lat, driver.location!.lng]}
+            icon={createDriverIcon(driver, isSelected)}
+        >
+            {interactive && (
+                <Popup 
+                    className="custom-popup" 
+                    closeButton={true}
+                    eventHandlers={{
+                        remove: () => {
+                            // Cuando se cierra el popup, deseleccionar el vehículo
+                            if (onDriverDeselect && selectedDriverId === driver.id) {
+                                onDriverDeselect();
+                            }
+                        }
+                    }}
+                >
+                    <div className="p-2 min-w-[180px]">
+                        <div className="font-bold text-sm text-slate-800 mb-1">{driver.nombre}</div>
+                        <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
+                            <Truck className="h-3 w-3" /> 
+                            <span>{driver.vehiculo}</span>
+                        </div>
+                        <div className="flex justify-between items-center border-t pt-2 mt-1">
+                            <Badge variant={
+                                driver.estado === 'activo' ? 'success' : 
+                                driver.estado === 'en_ruta' ? 'info' :
+                                driver.estado === 'mantenimiento' ? 'warning' : 'neutral'
+                            } className="text-[10px] px-1.5 h-5">
+                                {driver.estado.toUpperCase()}
+                            </Badge>
+                            <div className="flex items-center gap-1 text-[10px] text-slate-400">
+                                <MapPin className="h-3 w-3" />
+                                {driver.location?.lastUpdated?.split(' ')[0]}
+                            </div>
+                        </div>
+                    </div>
+                </Popup>
+            )}
+        </Marker>
+    );
+}
+
+// Componente para manejar la selección del driver y centrar el mapa
+function SelectedDriverHandler({ selectedDriverId, drivers, onDriverDeselect }: { selectedDriverId: string | null | undefined, drivers: Driver[], onDriverDeselect?: () => void }) {
+  const map = useMap();
+  const previousDriverIdRef = useRef<string | null | undefined>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    // Si no hay selección, volver al zoom estándar y cerrar popups
+    if (!selectedDriverId) {
+      map.closePopup();
+      // Si había un vehículo seleccionado antes, volver al zoom estándar
+      if (previousDriverIdRef.current) {
+        // Calcular el centro de todos los drivers para volver a la vista general
+        const driversWithLocation = drivers.filter(d => d.location && typeof d.location.lat === 'number');
+        if (driversWithLocation.length > 0) {
+          const bounds = driversWithLocation.map(d => [d.location!.lat, d.location!.lng] as [number, number]);
+          const minLat = Math.min(...bounds.map(b => b[0]));
+          const maxLat = Math.max(...bounds.map(b => b[0]));
+          const minLng = Math.min(...bounds.map(b => b[1]));
+          const maxLng = Math.max(...bounds.map(b => b[1]));
+          const centerLat = (minLat + maxLat) / 2;
+          const centerLng = (minLng + maxLng) / 2;
+          
+          map.setView([centerLat, centerLng], 11, {
+            animate: true,
+            duration: 0.3
+          });
+        } else {
+          // Si no hay drivers, volver al centro por defecto
+          map.setView(CENTER, 11, {
+            animate: true,
+            duration: 0.3
+          });
+        }
+      }
+      previousDriverIdRef.current = null;
+      return;
+    }
+
+    const selectedDriver = drivers.find(d => d.id === selectedDriverId);
+    if (!selectedDriver || !selectedDriver.location) return;
+
+    // Si cambiamos de un vehículo a otro, primero quitar el zoom
+    if (previousDriverIdRef.current && previousDriverIdRef.current !== selectedDriverId) {
+      // Guardar los valores actuales para usar en el timeout
+      const currentSelectedId = selectedDriverId;
+      const currentSelectedLocation = { lat: selectedDriver.location.lat, lng: selectedDriver.location.lng };
+      
+      // Primero volver al zoom estándar
+      const driversWithLocation = drivers.filter(d => d.location && typeof d.location.lat === 'number');
+      if (driversWithLocation.length > 0) {
+        const bounds = driversWithLocation.map(d => [d.location!.lat, d.location!.lng] as [number, number]);
+        const minLat = Math.min(...bounds.map(b => b[0]));
+        const maxLat = Math.max(...bounds.map(b => b[0]));
+        const minLng = Math.min(...bounds.map(b => b[1]));
+        const maxLng = Math.max(...bounds.map(b => b[1]));
+        const centerLat = (minLat + maxLat) / 2;
+        const centerLng = (minLng + maxLng) / 2;
+        
+        map.setView([centerLat, centerLng], 11, {
+          animate: true,
+          duration: 0.2
+        });
+      }
+
+      // Limpiar timeout anterior si existe
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+      
+      // Después de un breve delay, hacer zoom al nuevo vehículo
+      timeoutRef.current = setTimeout(() => {
+        // Verificar que todavía estamos en el mismo vehículo seleccionado
+        if (currentSelectedId === selectedDriverId) {
+          // Buscar el marcador usando las referencias guardadas
+          const mapMarkerRefs = (map as any).markerRefs as Map<string, L.Marker> | undefined;
+          const marker = mapMarkerRefs?.get(currentSelectedId);
+          
+          if (marker) {
+            marker.openPopup();
+            map.setView([currentSelectedLocation.lat, currentSelectedLocation.lng], 15, {
+              animate: true,
+              duration: 0.3
+            });
+          } else {
+            // Fallback: buscar el marcador por posición
+            map.eachLayer((layer: any) => {
+              if (layer instanceof L.Marker) {
+                const latLng = layer.getLatLng();
+                if (Math.abs(latLng.lat - currentSelectedLocation.lat) < 0.0001 &&
+                    Math.abs(latLng.lng - currentSelectedLocation.lng) < 0.0001) {
+                  layer.openPopup();
+                  if (!(map as any).markerRefs) {
+                    (map as any).markerRefs = new Map();
+                  }
+                  (map as any).markerRefs.set(currentSelectedId, layer);
+                }
+              }
+            });
+            
+            map.setView([currentSelectedLocation.lat, currentSelectedLocation.lng], 15, {
+              animate: true,
+              duration: 0.3
+            });
+          }
+        }
+        timeoutRef.current = null;
+      }, 250);
+      
+      // Actualizar la referencia
+      previousDriverIdRef.current = selectedDriverId;
+    } else {
+      // Primera selección o misma selección
+      const mapMarkerRefs = (map as any).markerRefs as Map<string, L.Marker> | undefined;
+      const marker = mapMarkerRefs?.get(selectedDriverId);
+      
+      if (marker) {
+        marker.openPopup();
+        // Hacer zoom al vehículo seleccionado
+        map.setView([selectedDriver.location.lat, selectedDriver.location.lng], 15, {
+          animate: true,
+          duration: 0.3
+        });
+      } else {
+        // Fallback: buscar el marcador por posición
+        map.eachLayer((layer: any) => {
+          if (layer instanceof L.Marker) {
+            const latLng = layer.getLatLng();
+            if (Math.abs(latLng.lat - selectedDriver.location!.lat) < 0.0001 &&
+                Math.abs(latLng.lng - selectedDriver.location!.lng) < 0.0001) {
+              layer.openPopup();
+              if (!(map as any).markerRefs) {
+                (map as any).markerRefs = new Map();
+              }
+              (map as any).markerRefs.set(selectedDriverId, layer);
+            }
+          }
+        });
+        
+        // Hacer zoom al vehículo seleccionado
+        map.setView([selectedDriver.location.lat, selectedDriver.location.lng], 15, {
+          animate: true,
+          duration: 0.3
+        });
+      }
+    }
+
+    previousDriverIdRef.current = selectedDriverId;
+    
+    // Limpiar timeout al desmontar o cambiar
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, [selectedDriverId, drivers, map]);
+
+  return null;
+}
+
+export default function FleetMap({ drivers, interactive = true, className, selectedDriverId, onDriverDeselect }: FleetMapProps) {
   // Usar useRef para rastrear si el mapa ya fue inicializado
   const mapInitializedRef = useRef(false);
   
@@ -125,22 +419,15 @@ export default function FleetMap({ drivers, interactive = true, className }: Fle
     [drivers]
   );
   
-  // #region agent log
   useEffect(() => {
     if (mapInitializedRef.current) {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'src/components/maps/FleetMap.tsx:77',message:'WARNING: FleetMap re-rendering after initialization',data:{interactive,driversCount:activeDrivers.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'E'})}).catch(()=>{});
-      // #endregion
       return;
     }
     mapInitializedRef.current = true;
-    fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'src/components/maps/FleetMap.tsx:82',message:'FleetMap component mounted',data:{interactive,driversCount:activeDrivers.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'E'})}).catch(()=>{});
     return () => {
       mapInitializedRef.current = false;
-      fetch('http://127.0.0.1:7242/ingest/c5cb6cfb-6494-4ec2-965f-c2f9206d6ce7',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'src/components/maps/FleetMap.tsx:87',message:'FleetMap component unmounting',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'E'})}).catch(()=>{});
     };
   }, []); // Solo ejecutar una vez al montar
-  // #endregion
 
   // Generar una key única y estable para evitar re-inicialización del mapa
   const mapKey = useMemo(() => 
@@ -171,15 +458,43 @@ export default function FleetMap({ drivers, interactive = true, className }: Fle
             
             <MapResizeHandler />
             <MapBounds drivers={activeDrivers} />
+            {interactive && <SelectedDriverHandler selectedDriverId={selectedDriverId} drivers={activeDrivers} onDriverDeselect={onDriverDeselect} />}
             
-            {activeDrivers.map((driver) => (
+            {activeDrivers.map((driver) => {
+                const isSelected = selectedDriverId === driver.id;
+                return (
                 <Marker 
                     key={driver.id} 
                     position={[driver.location!.lat, driver.location!.lng]}
-                    icon={createDriverIcon(driver)}
+                        icon={createDriverIcon(driver, isSelected)}
+                        eventHandlers={{
+                            add: (e) => {
+                                // Guardar referencia al marcador cuando se agrega al mapa
+                                const marker = e.target as L.Marker;
+                                // Usar getMap() en lugar de _map para evitar error de TypeScript
+                                const map = (marker as any).getMap ? (marker as any).getMap() : (marker as any)._map;
+                                if (map) {
+                                    if (!(map as any).markerRefs) {
+                                        (map as any).markerRefs = new Map();
+                                    }
+                                    (map as any).markerRefs.set(driver.id, marker);
+                                }
+                            }
+                        }}
                 >
                     {interactive && (
-                        <Popup className="custom-popup" closeButton={false}>
+                        <Popup 
+                            className="custom-popup" 
+                            closeButton={true}
+                            eventHandlers={{
+                                remove: () => {
+                                    // Cuando se cierra el popup, deseleccionar el vehículo
+                                    if (onDriverDeselect && selectedDriverId === driver.id) {
+                                        onDriverDeselect();
+                                    }
+                                }
+                            }}
+                        >
                             <div className="p-2 min-w-[180px]">
                                 <div className="font-bold text-sm text-slate-800 mb-1">{driver.nombre}</div>
                                 <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
@@ -203,7 +518,8 @@ export default function FleetMap({ drivers, interactive = true, className }: Fle
                         </Popup>
                     )}
                 </Marker>
-            ))}
+                );
+            })}
         </MapContainer>
         
         {/* Leyenda Flotante (Solo si es interactivo) */}

@@ -6,6 +6,8 @@ const supabaseUrl = 'https://vcookbbebnfalcenwkdk.supabase.co';
 const supabaseAnonKey = 'sb_publishable_PXvwOuyRxUcTvdLEeQFzbA_Yt8c12b5';
 
 // Client-side Supabase client (Singleton pattern for browser)
+// createBrowserClient from @supabase/ssr automatically handles cookies correctly
+// Let it handle cookies automatically - it knows how to set them correctly for SSR
 export const createClient = () => {
   return createBrowserClient(supabaseUrl, supabaseAnonKey);
 }

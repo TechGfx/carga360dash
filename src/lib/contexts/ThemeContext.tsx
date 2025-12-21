@@ -44,19 +44,19 @@ export function ThemeProvider({
   }, [storageKey]);
 
   useEffect(() => {
+    if (!mounted) return;
     const root = window.document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(theme);
     localStorage.setItem(storageKey, theme);
-  }, [theme, storageKey]);
+  }, [theme, storageKey, mounted]);
 
   const toggleTheme = () => {
       setTheme(prev => prev === "light" ? "dark" : "light");
   };
 
-  if (!mounted) {
-      return null;
-  }
+  // Retornar el contenido con el tema por defecto durante la hidratación para evitar diferencias
+  // El useEffect se encargará de actualizar el tema real después de montar
 
   return (
     <ThemeProviderContext.Provider value={{ theme, setTheme, toggleTheme }}>
