@@ -1,0 +1,110 @@
+module.exports=[90597,a=>{"use strict";var b=a.i(10849);let c=[{id:"RF-01",category:"geografico",name:"Zona Roja: Urabá Antioqueño",description:"Rutas con origen/destino en municipios del Urabá.",risk_score:80,active:!0},{id:"RF-02",category:"producto",name:"Precursores Químicos",description:"Transporte de sustancias controladas.",risk_score:90,active:!0},{id:"RF-03",category:"contraparte",name:"Pago en Efectivo > 10M",description:"Clientes que pagan fletes altos en efectivo.",risk_score:60,active:!0}],d=[{id:"ROS-2024-01",report_type:"ROS",period:"2024-02",generation_date:"2024-03-01",status:"enviado",records_count:1},{id:"AUS-2024-01",report_type:"Ausencia",period:"2024-01",generation_date:"2024-02-01",status:"enviado",records_count:0}],e=[{id:"CHK-001",entity_type:"conductor",entity_id:"101",entity_name:"Juan Perez",entity_doc:"70111222",check_date:"2024-03-20T10:00:00",risk_level:"bajo",status:"aprobado",lists_checked:["OFAC","ONU","Policía","Procuraduría"],reviewer_name:"Sistema Automático"},{id:"CHK-002",entity_type:"vehiculo",entity_id:"V-99",entity_name:"Propietario: Carlos M.",entity_doc:"EQR-987",check_date:"2024-03-18T15:30:00",risk_level:"alto",status:"rechazado",lists_checked:["OFAC","Boletín Deudores"],matches_found:"Coincidencia en Lista Clinton (Homónimo pendiente verificar)",reviewer_name:"Oficial Cumplimiento"},{id:"CHK-003",entity_type:"cliente",entity_id:"C-55",entity_name:"Inversiones El Futuro SAS",entity_doc:"901.222.333",check_date:"2024-03-22T09:00:00",risk_level:"medio",status:"pendiente_revision",lists_checked:["Pep's","Panama Papers"],matches_found:"Representante Legal es PEP (Persona Expuesta Políticamente)",reviewer_name:"Oficial Cumplimiento"},{id:"CHK-BLOCK-01",entity_type:"conductor",entity_id:"888",entity_name:"Pablo E. (Simulación)",entity_doc:"88888888",check_date:"2024-03-23T08:00:00",risk_level:"critico",status:"rechazado",lists_checked:["OFAC","Interpol"],matches_found:"Coincidencia exacta en Lista Clinton",reviewer_name:"Oficial Cumplimiento"},{id:"CHK-BLOCK-02",entity_type:"vehiculo",entity_id:"V-666",entity_name:"Transportes Fantasma",entity_doc:"BAD-666",check_date:"2024-03-23T08:00:00",risk_level:"alto",status:"rechazado",lists_checked:["Policía Nacional"],matches_found:"Vehículo reportado por estupefacientes",reviewer_name:"Oficial Cumplimiento"}],f=async()=>{let a=(0,b.createClient)();try{let{data:b,error:c}=await a.from("compliance_checks").select("*").order("check_date",{ascending:!1});if(c)throw c;return b}catch(a){return e}},g=async a=>{await new Promise(a=>setTimeout(a,1500));let b="bajo",c="aprobado",d="";return(a.entity_name.toLowerCase().includes("pablo")||a.entity_doc.includes("666"))&&(b="critico",c="rechazado",d="ALERTA AUTOMÁTICA: Coincidencia en Listas Restrictivas Internacionales"),{...a,id:`CHK-${Date.now()}`,check_date:new Date().toISOString(),risk_level:b,status:c,matches_found:d,lists_checked:["OFAC","ONU","Interpol","Policía Nacional","Contraloría"]}},h=async(a,c)=>{let d=(0,b.createClient)();try{let{data:b,error:f}=await d.from("compliance_checks").select("*").eq("entity_doc",a).eq("entity_type",c).order("check_date",{ascending:!1}).limit(1).single();if(f||!b){let b=e.find(b=>b.entity_doc===a&&b.entity_type===c);if(b)return i(b);return{allowed:!0}}return i(b)}catch(d){let b=e.find(b=>b.entity_doc===a&&b.entity_type===c);if(b)return i(b);return{allowed:!0}}},i=a=>"rechazado"===a.status||"alto"===a.risk_level||"critico"===a.risk_level?{allowed:!1,reason:`BLOQUEO LA/FT: ${a.entity_type.toUpperCase()} reportado en listas de riesgo. Nivel: ${a.risk_level.toUpperCase()}. Motivo: ${a.matches_found}`}:"medio"===a.risk_level?{allowed:!0,warning:!0}:{allowed:!0},j=async()=>c,k=async()=>d,l=async a=>(await new Promise(a=>setTimeout(a,2e3)),{id:`REP-${Date.now()}`,report_type:a,period:new Date().toISOString().slice(0,7),generation_date:new Date().toISOString(),status:"generado",records_count:Math.floor(5*Math.random())});a.s(["createRiskCheck",0,g,"generateUiafReport",0,l,"getRiskChecks",0,f,"getRiskFactors",0,j,"getUiafReports",0,k,"verifyEntityStatus",0,h],90597)},85200,a=>{"use strict";let b=a=>a?String(a).trim():"",c=a=>{if(!a)return"";let b=new Date(a),c=String(b.getDate()).padStart(2,"0"),d=String(b.getMonth()+1).padStart(2,"0"),e=b.getFullYear();return`${c}/${d}/${e}`};a.s(["generateManifestXML",0,(a,d,e,f,g)=>{let h=a=>a?.includes("Medellín")?"05001000":a?.includes("Bogotá")?"11001000":a?.includes("Cali")?"76001000":"05001000",i=f.map(a=>`
+    <REMESA>
+        <CONSECUTIVOREMESA>${b(a.consecutivo)}</CONSECUTIVOREMESA>
+    </REMESA>`).join(""),j="general"===a.tipo_operacion?"G":"I";return`<?xml version='1.0' encoding='ISO-8859-1' ?>
+<root>
+    <acceso>
+        <username>${g.user}</username>
+        <password>${g.password}</password>
+    </acceso>
+    <solicitud>
+        <tipo>1</tipo>
+        <procesoid>4</procesoid>
+    </solicitud>
+    <variables>
+        <NUMNITEMPRESATRANSPORTE>${g.nit}</NUMNITEMPRESATRANSPORTE>
+        <NUMMANIFIESTOCARGA>${b(a.numero_manifiesto)}</NUMMANIFIESTOCARGA>
+        <CODOPERACIONTRANSPORTE>${j}</CODOPERACIONTRANSPORTE>
+        <FECHAEXPEDICIONMANIFIESTO>${c(a.fecha_emision)}</FECHAEXPEDICIONMANIFIESTO>
+        <CODMUNICIPIOORIGENMANIFIESTO>${h(a.ruta_nombre?.split("-")[0]||"")}</CODMUNICIPIOORIGENMANIFIESTO>
+        <CODMUNICIPIODESTINOMANIFIESTO>${h(a.ruta_nombre?.split("-")[1]||"")}</CODMUNICIPIODESTINOMANIFIESTO>
+        <CODIDTITULARMANIFIESTO>C</CODIDTITULARMANIFIESTO>
+        <NUMIDTITULARMANIFIESTO>${b(a.titular_cedula)}</NUMIDTITULARMANIFIESTO>
+        <NUMPLACA>${b(d.placa)}</NUMPLACA>
+        <NUMPLACAREMOLQUE>${b(d.placa_remolque)}</NUMPLACAREMOLQUE>
+        <CODIDCONDUCTOR>C</CODIDCONDUCTOR>
+        <NUMIDCONDUCTOR>${b(e.cedula)}</NUMIDCONDUCTOR>
+        ${a.conductor_dos_id?`
+        <CODIDCONDUCTOR2>C</CODIDCONDUCTOR2>
+        <NUMIDCONDUCTOR2>${a.conductor_dos_id}</NUMIDCONDUCTOR2>
+        `:""}
+        <VALORFLETEPACTADOVIAJE>${b(a.valor_flete)}</VALORFLETEPACTADOVIAJE>
+        <RETENCIONICAMANIFIESTOCARGA>${b(a.retencion_ica)}</RETENCIONICAMANIFIESTOCARGA>
+        <VALORANTICIPOMANIFIESTO>${b(a.valor_anticipo)}</VALORANTICIPOMANIFIESTO>
+        <CODMUNICIPIOPAGOSALDO>${h(a.lugar_pago_saldo)}</CODMUNICIPIOPAGOSALDO>
+        <FECHAPAGOSALDOMANIFIESTO>${c(a.fecha_pago_saldo)}</FECHAPAGOSALDOMANIFIESTO>
+        <CODRESPONSABLEPAGOCARGUE>${b(a.responsable_cargue)}</CODRESPONSABLEPAGOCARGUE>
+        <CODRESPONSABLEPAGODESCARGUE>${b(a.responsable_descargue)}</CODRESPONSABLEPAGODESCARGUE>
+        <ACEPTACIONELECTRONICA>SI</ACEPTACIONELECTRONICA>
+        <OBSERVACIONES>${b(a.observaciones)}</OBSERVACIONES>
+        <REMESASMAN procesoid="43">
+            ${i}
+        </REMESASMAN>
+    </variables>
+</root>`},"generateRemesaXML",0,(a,d)=>`<?xml version='1.0' encoding='ISO-8859-1' ?>
+<root>
+<acceso>
+ <username>${d.user}</username>
+ <password>${d.password}</password>
+</acceso>
+<solicitud>
+ <tipo>1</tipo>
+ <procesoid>3</procesoid>
+</solicitud>
+<variables>
+ <NUMNITEMPRESATRANSPORTE>${d.nit}</NUMNITEMPRESATRANSPORTE>
+ <CONSECUTIVOREMESA>${b(a.consecutivo)}</CONSECUTIVOREMESA>
+ <CODOPERACIONTRANSPORTE>1</CODOPERACIONTRANSPORTE>
+ <CODNATURALEZACARGA>${b(a.naturaleza_carga)}</CODNATURALEZACARGA>
+ <CANTIDADCARGADA>${b(a.cantidad)}</CANTIDADCARGADA>
+ <UNIDADMEDIDACAPACIDAD>${b(a.unidad_medida)}</UNIDADMEDIDACAPACIDAD>
+ <CODTIPOEMPAQUE>${b(a.tipo_empaque)}</CODTIPOEMPAQUE>
+ <PESOCONTENEDORVACIO>0</PESOCONTENEDORVACIO>
+ <MERCANCIAREMESA>${b(a.codigo_producto)}</MERCANCIAREMESA>
+ <DESCRIPCIONCORTAPRODUCTO>${b(a.descripcion_producto)}</DESCRIPCIONCORTAPRODUCTO>
+ <CODTIPOIDREMITENTE>${b(a.remitente_tipo_id)}</CODTIPOIDREMITENTE>
+ <NUMIDREMITENTE>${b(a.remitente_id)}</NUMIDREMITENTE>
+ <CODSEDEREMITENTE>${b(a.remitente_sede)}</CODSEDEREMITENTE>
+ <CODTIPOIDDESTINATARIO>${b(a.destinatario_tipo_id)}</CODTIPOIDDESTINATARIO>
+ <NUMIDDESTINATARIO>${b(a.destinatario_id)}</NUMIDDESTINATARIO>
+ <CODSEDEDESTINATARIO>${b(a.destinatario_sede)}</CODSEDEDESTINATARIO>
+ <DUENOPOLIZA>${b(a.dueno_poliza)}</DUENOPOLIZA>
+ <NUMPOLIZATRANSPORTE>${b(a.num_poliza)}</NUMPOLIZATRANSPORTE>
+ <FECHAVENCIMIENTOPOLIZACARGA>${c(a.vencimiento_poliza)}</FECHAVENCIMIENTOPOLIZACARGA>
+ <COMPANIASEGURO>${b(a.compania_seguro)}</COMPANIASEGURO>
+ <HORASPACTOCARGA>${b(a.horas_pacto_carga)}</HORASPACTOCARGA>
+ <MINUTOSPACTOCARGA>${b(a.minutos_pacto_carga)}</MINUTOSPACTOCARGA>
+ <HORASPACTODESCARGUE>${b(a.horas_pacto_descargue)}</HORASPACTODESCARGUE>
+ <MINUTOSPACTODESCARGUE>${b(a.minutos_pacto_descargue)}</MINUTOSPACTODESCARGUE>
+</variables>
+</root>`,"generateVehicleXML",0,(a,d)=>{let e="gas"===a.combustible?"2":"diesel"===a.combustible?"1":"0";return`<?xml version='1.0' encoding='ISO-8859-1' ?>
+<root>
+  <acceso>
+    <username>${d.user}</username>
+    <password>${d.password}</password>
+  </acceso>
+  <solicitud>
+    <tipo>1</tipo>
+    <procesoid>12</procesoid>
+  </solicitud>
+  <variables>
+    <NUMNITEMPRESATRANSPORTE>${d.nit}</NUMNITEMPRESATRANSPORTE>
+    <NUMPLACA>${b(a.placa)}</NUMPLACA>
+    <CODCONFIGURACIONUNIDADCARGA>55</CODCONFIGURACIONUNIDADCARGA>
+    <CODMARCAVEHICULOCARGA>1</CODMARCAVEHICULOCARGA>
+    <CODLINEAVEHICULOCARGA>373</CODLINEAVEHICULOCARGA>
+    <ANOFABRICACIONVEHICULOCARGA>${b(a.modelo)}</ANOFABRICACIONVEHICULOCARGA>
+    <CODTIPOCOMBUSTIBLE>${e}</CODTIPOCOMBUSTIBLE>
+    <PESOVEHICULOVACIO>${b(a.capacidad_kg)}</PESOVEHICULOVACIO>
+    <CODTIPOCARROCERIA>0</CODTIPOCARROCERIA>
+    <CODTIPOIDPROPIETARIO>N</CODTIPOIDPROPIETARIO>
+    <NUMIDPROPIETARIO>900123456</NUMIDPROPIETARIO>
+    <CODTIPOIDTENEDOR>N</CODTIPOIDTENEDOR>
+    <NUMIDTENEDOR>900123456</NUMIDTENEDOR>
+    <NUMSEGUROSOAT>SOAT-${Math.floor(1e5*Math.random())}</NUMSEGUROSOAT>
+    <FECHAVENCIMIENTOSOAT>${c(a.vencimiento_soat)}</FECHAVENCIMIENTOSOAT>
+    <NUMNITASEGURADORASOAT>860002503</NUMNITASEGURADORASOAT>
+  </variables>
+</root>`}])},37847,93420,a=>{"use strict";var b=a.i(10849);let c=[{id:"1",vehiculo_id:"1",vehiculo_placa:"WXZ-123",fecha_entrada:"2024-03-10",fecha_salida:"2024-03-11",tipo:"aceite",descripcion:"Cambio de aceite y filtros motor",taller_proveedor:"Lubricantes El Paisa",costo_total:45e4,kilometraje_actual:15e4,estado:"finalizado",factura_ref:"FAC-9090"},{id:"2",vehiculo_id:"2",vehiculo_placa:"EQR-987",fecha_entrada:"2024-03-15",tipo:"correctivo",descripcion:"Falla en sistema de frenos de aire",taller_proveedor:"Frenos y Partes SAS",costo_total:21e5,kilometraje_actual:28e4,estado:"en_proceso",factura_ref:"PENDIENTE"},{id:"3",vehiculo_id:"5",vehiculo_placa:"JJL-555",fecha_entrada:"2024-03-25",tipo:"preventivo",descripcion:"Alineación y balanceo general",taller_proveedor:"Serviteca La 33",costo_total:32e4,kilometraje_actual:95e3,estado:"programado"},{id:"4",vehiculo_id:"3",vehiculo_placa:"TPL-456",fecha_entrada:"2024-02-20",fecha_salida:"2024-02-20",tipo:"llantas",descripcion:"Cambio de 2 llantas traseras",taller_proveedor:"Mundo Llantas",costo_total:18e5,kilometraje_actual:11e4,estado:"finalizado",factura_ref:"FE-12345"}];a.s(["mockMaintenance",0,c],93420);let d=async()=>{let a=(0,b.createClient)();try{let{data:b,error:c}=await a.from("mantenimientos").select("*").order("fecha_entrada",{ascending:!1});if(c)throw c;let{data:d}=await a.from("vehiculos").select("id, placa");return b.map(a=>{let b=d?.find(b=>b.id===a.vehiculo_id);return{...a,vehiculo_placa:b?b.placa:"Vehículo Eliminado"}})}catch(a){return console.warn("Error fetching maintenance (using mocks):",a),c}},e=async a=>{let c=(0,b.createClient)();try{let{data:b,error:d}=await c.from("mantenimientos").insert([a]).select().single();if(d)throw d;let e="Desconocido";if(b.vehiculo_id){let{data:a}=await c.from("vehiculos").select("placa").eq("id",b.vehiculo_id).single();a&&(e=a.placa)}return{...b,vehiculo_placa:e}}catch(a){throw console.error("Error creating maintenance:",a),a}},f=async(a,c)=>{let d=(0,b.createClient)();if(!a.includes("-")&&a.length<5)return{id:a,...c};try{let{data:b,error:e}=await d.from("mantenimientos").update(c).eq("id",a).select().single();if(e)throw e;let f="Desconocido";if(b.vehiculo_id){let{data:a}=await d.from("vehiculos").select("placa").eq("id",b.vehiculo_id).single();a&&(f=a.placa)}return{...b,vehiculo_placa:f}}catch(a){throw console.error("Error updating maintenance:",a),a}},g=async a=>{let c=(0,b.createClient)();if(!a.includes("-")&&a.length<5)return!0;let{error:d}=await c.from("mantenimientos").delete().eq("id",a);if(d)throw d;return!0};a.s(["createMaintenance",0,e,"deleteMaintenance",0,g,"getMaintenanceRecords",0,d,"updateMaintenance",0,f],37847)},38293,a=>{"use strict";var b=a.i(10849),c=a.i(85200);let d=[{id:"1",placa:"WXZ-123",tipo:"turbo",combustible:"diesel",marca:"Chevrolet",modelo:2022,capacidad_kg:4500,vencimiento_soat:"2025-11-15",vencimiento_tecnomecanica:"2025-11-15",estado:"activo",created_at:"2023-01-10T08:00:00Z"},{id:"2",placa:"EQR-987",placa_remolque:"R-45718",tipo:"tractomula",combustible:"diesel",marca:"Kenworth",modelo:2020,capacidad_kg:35e3,vencimiento_soat:"2024-01-20",vencimiento_tecnomecanica:"2024-01-20",estado:"mantenimiento",created_at:"2023-03-05T09:30:00Z"},{id:"3",placa:"TPL-456",tipo:"sencillo",combustible:"diesel",marca:"International",modelo:2023,capacidad_kg:1e4,vencimiento_soat:"2025-08-10",vencimiento_tecnomecanica:"2025-08-10",estado:"en_ruta",created_at:"2023-05-12T14:15:00Z"},{id:"4",placa:"SXM-001",tipo:"mini_van",combustible:"gas",marca:"Renault",modelo:2024,capacidad_kg:1500,vencimiento_soat:"2026-02-01",vencimiento_tecnomecanica:"2026-02-01",estado:"activo",created_at:"2023-08-20T11:00:00Z"},{id:"5",placa:"JJL-555",tipo:"doble_troque",combustible:"diesel",marca:"Freightliner",modelo:2019,capacidad_kg:18e3,vencimiento_soat:new Date(Date.now()+1296e6).toISOString().split("T")[0],vencimiento_tecnomecanica:"2025-05-20",estado:"activo",created_at:"2023-02-15T10:00:00Z"},{id:"6",placa:"YTF-181",tipo:"turbo",combustible:"diesel",marca:"Chevrolet",modelo:2025,capacidad_kg:9e3,vencimiento_soat:new Date(Date.now()+2592e6).toISOString().split("T")[0],vencimiento_tecnomecanica:"2025-12-25",estado:"activo",created_at:"2023-02-15T10:00:00Z"}];var e=a.i(37847),f=a.i(90597);let g=async()=>{let a=(0,b.createClient)();try{let{data:b,error:c}=await a.from("vehiculos").select("*").order("created_at",{ascending:!1});if(c)throw c;return b}catch(a){return console.warn("Backend offline (Vehicles). Using Static Mocks."),d}},h=async a=>{console.log("Verificando antecedentes vehículo...");let c=await (0,f.verifyEntityStatus)(a.placa,"vehiculo");if(!c.allowed)throw Error(c.reason);let d=(0,b.createClient)();try{let{data:b,error:c}=await d.from("vehiculos").insert([a]).select().single();if(c)throw c;return"mantenimiento"===b.estado&&await l(b.id,"mantenimiento",b.placa),b}catch(a){throw console.error("Error creating vehicle in DB:",a.message),a}},i=async(a,c)=>{if(c.placa){let a=await (0,f.verifyEntityStatus)(c.placa,"vehiculo");if(!a.allowed)throw Error(a.reason)}let d=(0,b.createClient)();if(!a.includes("-")&&a.length<5)return console.log("Mock update simulated"),{id:a,...c};try{let{data:b,error:e}=await d.from("vehiculos").update(c).eq("id",a).select().single();if(e)throw e;return c.estado&&await l(b.id,c.estado,b.placa),b}catch(a){throw console.error("Update failed:",a),a}},j=async a=>{let c=(0,b.createClient)();if(!a.includes("-")&&a.length<5)return!0;try{let{error:b}=await c.from("vehiculos").delete().eq("id",a);if(b)throw b;return!0}catch(a){throw console.error("Delete failed:",a),a}},k=async a=>{let d=(0,b.createClient)();(0,c.generateVehicleXML)(a,{user:"USER",password:"PW",nit:"900"}),await new Promise(a=>setTimeout(a,1500));let e={rndc_registrado:!0,rndc_fecha_registro:new Date().toISOString()};if(!a.id.includes("-")&&a.id.length<5)return{...a,...e};try{let{data:b,error:c}=await d.from("vehiculos").update(e).eq("id",a.id).select().single();if(c)throw c;return b}catch(b){return{...a,...e}}};async function l(a,c,d){let f=(0,b.createClient)();try{let{data:b}=await f.from("mantenimientos").select("id, estado").eq("vehiculo_id",a).in("estado",["en_proceso","programado"]),g=b&&b.length>0?b[0]:null;"mantenimiento"===c?g||(console.log(`Auto-generando orden de mantenimiento para ${d}`),await (0,e.createMaintenance)({vehiculo_id:a,fecha_entrada:new Date().toISOString().split("T")[0],tipo:"correctivo",descripcion:`Orden autom\xe1tica: Veh\xedculo ${d} ingresado/actualizado a estado Mantenimiento.`,taller_proveedor:"Taller Interno / Por Asignar",costo_total:0,kilometraje_actual:0,estado:"en_proceso"})):("activo"===c||"en_ruta"===c)&&g&&(console.log(`Auto-cerrando orden de mantenimiento para ${d}`),await (0,e.updateMaintenance)(g.id,{estado:"finalizado",fecha_salida:new Date().toISOString().split("T")[0]}))}catch(a){console.warn("Error en sync automática de mantenimiento (Vehicle -> Maintenance):",a)}}a.s(["createVehicle",0,h,"deleteVehicle",0,j,"getVehicles",0,g,"transmitVehicleToRNDC",0,k,"updateVehicle",0,i],38293)}];
+
+//# sourceMappingURL=src_lib_c575a36f._.js.map

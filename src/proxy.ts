@@ -39,9 +39,12 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Si no hay usuario, y la ruta no es /login, redirigir a /login
+  // Redirección si no hay usuario o si intenta acceder a /login estando ya logueado
   if (!user && request.nextUrl.pathname !== "/login") {
     return NextResponse.redirect(new URL("/login", request.url));
+  }
+  if (user && request.nextUrl.pathname === "/login") {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   // Si hay usuario, procedemos a verificar roles

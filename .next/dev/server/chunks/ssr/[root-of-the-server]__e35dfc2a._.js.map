@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 14, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/Santiago/Downloads/zip/carga360x/src/app/page.tsx"],"sourcesContent":["import { redirect } from \"next/navigation\";\n\n// Root page redirects based on auth state.\n// The Middleware will handle the actual routing logic.\n// For now, redirect to login by default - middleware will handle the rest.\nexport default function Home() {\n  // Let middleware handle the routing logic\n  // If user is logged in, middleware will allow /dashboard\n  // If not, middleware will redirect to /login\n  redirect(\"/login\");\n}"],"names":[],"mappings":";;;;AAAA;AAAA;;AAKe,SAAS;IACtB,0CAA0C;IAC1C,yDAAyD;IACzD,6CAA6C;IAC7C,IAAA,iMAAQ,EAAC;AACX"}}]
-}

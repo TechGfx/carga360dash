@@ -1,0 +1,188 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/admin",
+      "regex": "^/admin(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin(?:/)?$"
+    },
+    {
+      "page": "/api/auth/login",
+      "regex": "^/api/auth/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/login(?:/)?$"
+    },
+    {
+      "page": "/dashboard",
+      "regex": "^/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard(?:/)?$"
+    },
+    {
+      "page": "/dashboard/assistant",
+      "regex": "^/dashboard/assistant(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/assistant(?:/)?$"
+    },
+    {
+      "page": "/dashboard/compliance",
+      "regex": "^/dashboard/compliance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/compliance(?:/)?$"
+    },
+    {
+      "page": "/dashboard/costs",
+      "regex": "^/dashboard/costs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/costs(?:/)?$"
+    },
+    {
+      "page": "/dashboard/drivers",
+      "regex": "^/dashboard/drivers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/drivers(?:/)?$"
+    },
+    {
+      "page": "/dashboard/hr",
+      "regex": "^/dashboard/hr(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/hr(?:/)?$"
+    },
+    {
+      "page": "/dashboard/invoicing",
+      "regex": "^/dashboard/invoicing(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/invoicing(?:/)?$"
+    },
+    {
+      "page": "/dashboard/maintenance",
+      "regex": "^/dashboard/maintenance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/maintenance(?:/)?$"
+    },
+    {
+      "page": "/dashboard/manifests",
+      "regex": "^/dashboard/manifests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/manifests(?:/)?$"
+    },
+    {
+      "page": "/dashboard/remesas",
+      "regex": "^/dashboard/remesas(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/remesas(?:/)?$"
+    },
+    {
+      "page": "/dashboard/reportes",
+      "regex": "^/dashboard/reportes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/reportes(?:/)?$"
+    },
+    {
+      "page": "/dashboard/routes",
+      "regex": "^/dashboard/routes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/routes(?:/)?$"
+    },
+    {
+      "page": "/dashboard/settings",
+      "regex": "^/dashboard/settings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/settings(?:/)?$"
+    },
+    {
+      "page": "/dashboard/shipments",
+      "regex": "^/dashboard/shipments(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/shipments(?:/)?$"
+    },
+    {
+      "page": "/dashboard/vehicles",
+      "regex": "^/dashboard/vehicles(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/vehicles(?:/)?$"
+    },
+    {
+      "page": "/dashboard/wallet",
+      "regex": "^/dashboard/wallet(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/wallet(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
+    },
+    {
+      "page": "/logout",
+      "regex": "^/logout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/logout(?:/)?$"
+    },
+    {
+      "page": "/tracking",
+      "regex": "^/tracking(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tracking(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

@@ -42,12 +42,20 @@ export default function LoginPage() {
         throw new Error("No se pudo verificar el usuario. Intente de nuevo.");
       }
 
-      // Login exitoso, ahora buscar el rol para redirigir correctamente.
+      // Login exitoso, ahora buscar el rol y tenant_id para redirigir correctamente.
       const { data: profile } = await supabase
         .from("profiles")
-        .select("role")
+        .select("role, tenant_id")
         .eq("id", data.user.id)
         .single();
+
+      if (profile && profile.tenant_id) {
+        await supabase.auth.updateUser({
+          data: {
+            tenant_id: profile.tenant_id,
+          },
+        });
+      }
 
       const redirectPath =
         profile?.role === "superadmin" ? "/admin" : "/dashboard";

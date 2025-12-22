@@ -1112,6 +1112,7 @@ __turbopack_context__.s([
 const mockManifests = [
     {
         id: "102",
+        tenant_id: "00000000-0000-0000-0000-000000000001",
         numero_manifiesto: "MAN-2024-002",
         fecha_emision: "2024-03-18",
         conductor_id: "102",
@@ -1144,6 +1145,7 @@ const mockManifests = [
     },
     {
         id: "103",
+        tenant_id: "00000000-0000-0000-0000-000000000001",
         numero_manifiesto: "MAN-2024-003",
         fecha_emision: "2024-03-21",
         conductor_id: "103",
@@ -1174,6 +1176,7 @@ const mockManifests = [
     },
     {
         id: "104",
+        tenant_id: "00000000-0000-0000-0000-000000000001",
         numero_manifiesto: "MAN-2024-004",
         fecha_emision: "2024-03-22",
         conductor_id: "104",
@@ -1203,6 +1206,7 @@ const mockManifests = [
     },
     {
         id: "105",
+        tenant_id: "00000000-0000-0000-0000-000000000001",
         numero_manifiesto: "MAN-2024-005",
         fecha_emision: "2024-03-23",
         conductor_id: "105",
@@ -1266,62 +1270,85 @@ const RNDC_CONFIG = {
 };
 const getManifests = async ()=>{
     const supabase = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabase$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["createClient"])();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+        throw new Error("No hay sesión activa.");
+    }
+    const tenantId = session.user.user_metadata.tenant_id;
+    if (!tenantId) {
+        throw new Error("No se pudo obtener el ID del tenant.");
+    }
     try {
-        const { data, error } = await supabase.from('manifiestos').select(`
+        const { data, error } = await supabase.from("manifiestos").select(`
         *,
         conductor:conductores!conductor_id(nombre, cedula),
         vehiculo:vehiculos!vehiculo_id(placa, placa_remolque),
         ruta:rutas!ruta_id(origen, destino)
-        `).order('created_at', {
+        `).eq("tenant_id", tenantId).order("created_at", {
             ascending: false
         });
         if (error) {
-            console.error("Supabase Error (getManifests):", error.message);
+            console.error("Supabase Error (getManifests):", error);
             throw error;
         }
-        const formattedData = data.map((item)=>({
+        const formattedData = data.map((item)=>{
+            const origen = item.ruta.origen.split(",")[0];
+            const destino = item.ruta.destino.split(",")[0];
+            return {
                 ...item,
                 conductor_nombre: item.conductor?.nombre,
                 conductor_cedula: item.conductor?.cedula,
                 vehiculo_placa: item.vehiculo?.placa,
                 vehiculo_remolque: item.vehiculo?.placa_remolque,
-                ruta_nombre: item.ruta ? `${item.ruta.origen} - ${item.ruta.destino}` : undefined
-            }));
+                ruta_nombre: `${origen} - ${destino}`
+            };
+        });
         return formattedData;
     } catch (error) {
-        console.warn("Error crítico obteniendo manifiestos. Usando mocks.");
+        console.warn("Error crítico obteniendo manifiestos. Usando mocks.", error);
         return __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$mock$2d$manifests$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["mockManifests"];
     }
 };
 const createManifest = async (manifest)=>{
     const supabase = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabase$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["createClient"])();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+        throw new Error("No hay sesión activa.");
+    }
+    const userId = session.user.id;
+    const { data: profile } = await supabase.from("profiles").select("tenant_id").eq("id", userId).single();
+    if (!profile || !profile.tenant_id) {
+        throw new Error("No se pudo obtener el ID del tenant desde el perfil.");
+    }
+    const tenantId = profile.tenant_id;
     // --- 1. BLOQUEO DE SEGURIDAD (TRIGGERS LÓGICOS) ---
     console.log("Iniciando validación de seguridad LA/FT para despacho...");
     // A. Obtener datos reales para validar (ya que el formulario solo trae IDs)
     // En una app real, esto podría optimizarse con un Promise.all de selects
     // Validar Conductor
-    const { data: driverData } = await supabase.from('conductores').select('cedula').eq('id', manifest.conductor_id).single();
+    const { data: driverData } = await supabase.from("conductores").select("cedula").eq("id", manifest.conductor_id).single();
     if (driverData) {
-        const driverCheck = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$services$2f$compliance$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["verifyEntityStatus"])(driverData.cedula, 'conductor');
+        const driverCheck = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$services$2f$compliance$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["verifyEntityStatus"])(driverData.cedula, "conductor");
         if (!driverCheck.allowed) throw new Error(`NO SE PUEDE DESPACHAR: ${driverCheck.reason}`);
     }
     // Validar Vehículo
-    const { data: vehicleData } = await supabase.from('vehiculos').select('placa').eq('id', manifest.vehiculo_id).single();
+    const { data: vehicleData } = await supabase.from("vehiculos").select("placa").eq("id", manifest.vehiculo_id).single();
     if (vehicleData) {
-        const vehicleCheck = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$services$2f$compliance$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["verifyEntityStatus"])(vehicleData.placa, 'vehiculo');
+        const vehicleCheck = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$services$2f$compliance$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["verifyEntityStatus"])(vehicleData.placa, "vehiculo");
         if (!vehicleCheck.allowed) throw new Error(`NO SE PUEDE DESPACHAR: ${vehicleCheck.reason}`);
     }
     // Validar Titular (Dueño de la carga o del manifiesto)
-    const titularCheck = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$services$2f$compliance$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["verifyEntityStatus"])(manifest.titular_cedula, 'cliente'); // Asumiendo titular como cliente/tercero
+    const titularCheck = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$services$2f$compliance$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["verifyEntityStatus"])(manifest.titular_cedula, "cliente"); // Asumiendo titular como cliente/tercero
     if (!titularCheck.allowed) throw new Error(`NO SE PUEDE DESPACHAR: ${titularCheck.reason}`);
     // --- FIN BLOQUEO ---
     const numero_manifiesto = `MAN-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000)}`;
     const newManifest = {
         ...manifest,
-        numero_manifiesto
+        numero_manifiesto,
+        tenant_id: tenantId
     };
     try {
-        const { data, error } = await supabase.from('manifiestos').insert([
+        const { data, error } = await supabase.from("manifiestos").insert([
             newManifest
         ]).select().single();
         if (error) throw error;
@@ -1333,19 +1360,19 @@ const createManifest = async (manifest)=>{
 };
 const updateManifest = async (id, manifest)=>{
     const supabase = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabase$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["createClient"])();
-    if (!id.includes('-') && id.length < 10) return {
+    if (!id.includes("-") && id.length < 10) return {
         id,
         ...manifest
     };
-    const { data, error } = await supabase.from('manifiestos').update(manifest).eq('id', id).select().single();
+    const { data, error } = await supabase.from("manifiestos").update(manifest).eq("id", id).select().single();
     if (error) throw error;
     return data;
 };
 const deleteManifest = async (id)=>{
     const supabase = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabase$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["createClient"])();
-    if (!id.includes('-') && id.length < 10) return true;
+    if (!id.includes("-") && id.length < 10) return true;
     try {
-        await supabase.from('manifiestos').delete().eq('id', id);
+        await supabase.from("manifiestos").delete().eq("id", id);
         return true;
     } catch (e) {
         throw e;
@@ -1353,11 +1380,11 @@ const deleteManifest = async (id)=>{
 };
 const transmitToRNDC = async (manifestId)=>{
     const supabase = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabase$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["createClient"])();
-    const { data: manifest, error: mError } = await supabase.from('manifiestos').select(`*, conductor:conductores!conductor_id(*), vehiculo:vehiculos!vehiculo_id(*)`).eq('id', manifestId).single();
+    const { data: manifest, error: mError } = await supabase.from("manifiestos").select(`*, conductor:conductores!conductor_id(*), vehiculo:vehiculos!vehiculo_id(*)`).eq("id", manifestId).single();
     if (mError || !manifest) throw new Error("Manifest not found");
     let remesas = [];
     if (manifest.remesas_asociadas && manifest.remesas_asociadas.length > 0) {
-        const { data: rData } = await supabase.from('envios').select('*').in('id', manifest.remesas_asociadas);
+        const { data: rData } = await supabase.from("envios").select("*").in("id", manifest.remesas_asociadas);
         remesas = rData || [];
     }
     const xml = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$rndc$2f$xml$2d$templates$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["generateManifestXML"])(manifest, manifest.vehiculo, manifest.conductor, remesas, RNDC_CONFIG);
@@ -1365,18 +1392,18 @@ const transmitToRNDC = async (manifestId)=>{
     const fakeAuthNumber = Math.floor(Math.random() * 900000000) + 100000000;
     const now = new Date().toISOString();
     const updateData = {
-        estado: 'emitido',
-        rndc_estado: 'autorizado',
+        estado: "emitido",
+        rndc_estado: "autorizado",
         rndc_numero_autorizacion: fakeAuthNumber.toString(),
         rndc_fecha_autorizacion: now
     };
-    if (!manifestId.includes('-') && manifestId.length < 10) {
+    if (!manifestId.includes("-") && manifestId.length < 10) {
         return {
             ...updateData
         };
     }
     try {
-        const { data, error } = await supabase.from('manifiestos').update(updateData).eq('id', manifestId).select().single();
+        const { data, error } = await supabase.from("manifiestos").update(updateData).eq("id", manifestId).select().single();
         if (error) throw error;
         return updateData;
     } catch (err) {
