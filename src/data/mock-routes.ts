@@ -9,7 +9,7 @@ export const mockRoutes: Route[] = [
     tiempo_estimado_horas: 8.5,
     costo_base: 850000,
     estado: "activa",
-    created_at: "2023-01-15T10:00:00Z"
+    created_at: "2023-01-15T10:00:00Z",
   },
   {
     id: "2",
@@ -19,7 +19,7 @@ export const mockRoutes: Route[] = [
     tiempo_estimado_horas: 9.0,
     costo_base: 920000,
     estado: "activa",
-    created_at: "2023-02-20T14:30:00Z"
+    created_at: "2023-02-20T14:30:00Z",
   },
   {
     id: "3",
@@ -29,7 +29,7 @@ export const mockRoutes: Route[] = [
     tiempo_estimado_horas: 18.5,
     costo_base: 2100000,
     estado: "activa",
-    created_at: "2023-03-10T09:15:00Z"
+    created_at: "2023-03-10T09:15:00Z",
   },
   {
     id: "4",
@@ -39,7 +39,7 @@ export const mockRoutes: Route[] = [
     tiempo_estimado_horas: 3.5,
     costo_base: 450000,
     estado: "inactiva",
-    created_at: "2023-05-05T11:20:00Z"
+    created_at: "2023-05-05T11:20:00Z",
   },
   {
     id: "5",
@@ -49,6 +49,6 @@ export const mockRoutes: Route[] = [
     tiempo_estimado_horas: 13.0,
     costo_base: 1450000,
     estado: "activa",
-    created_at: "2023-06-12T08:00:00Z"
-  }
+    created_at: "2023-06-12T08:00:00Z",
+  },
 ];
