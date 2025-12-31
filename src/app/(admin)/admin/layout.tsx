@@ -7,12 +7,10 @@ import {
   CreditCard,
   Settings,
 } from "lucide-react";
-import { createSupabaseServerClient } from "../../../lib/supabase-server";
 
 import { LogoFull } from "../../../components/ui/logo";
 import { cn } from "../../../lib/utils";
 
-// --- Helper component para la navegación ---
 function AdminNavItem({
   href,
   icon,
@@ -40,42 +38,11 @@ function AdminNavItem({
   );
 }
 
-// --- Menú de Usuario para el Header ---
-async function AdminUserMenu() {
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const userEmail = user?.email || "Superadmin";
-  const userInitials = userEmail.charAt(0).toUpperCase();
-
-  return (
-    <div className="flex items-center gap-3">
-      <div className="text-right hidden md:block">
-        <p className="text-sm font-bold leading-none text-slate-800 dark:text-white">
-          {userEmail}
-        </p>
-        <p className="text-[10px] text-red-500 font-bold uppercase tracking-widest mt-1">
-          Superadmin
-        </p>
-      </div>
-      <div className="h-9 w-9 rounded-full bg-red-600 flex items-center justify-center text-white font-bold shadow-md ring-2 ring-white dark:ring-slate-900">
-        {userInitials}
-      </div>
-    </div>
-  );
-}
-
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // En un layout real, se obtendría la ruta actual para el estado `isActive`
-  // Por ahora, lo dejaremos simple.
-
   return (
     <div className="flex min-h-screen w-full bg-slate-50 dark:bg-slate-900 text-foreground">
       {/* --- Sidebar --- */}
@@ -91,7 +58,7 @@ export default function AdminLayout({
             href="/admin"
             icon={<LayoutDashboard className="h-5 w-5" />}
             label="Dashboard"
-            isActive={true} // Simplificado por ahora
+            isActive={true}
           />
           <AdminNavItem
             href="/admin/empresas"
@@ -127,7 +94,7 @@ export default function AdminLayout({
       {/* --- Main Content --- */}
       <div className="flex flex-1 flex-col ml-64">
         <header className="sticky top-0 z-10 flex h-20 items-center justify-end gap-4 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 px-8 backdrop-blur-lg">
-          <AdminUserMenu />
+          {/* Header vacío por ahora */}
         </header>
         <main className="flex-1 p-10">
           <div className="mx-auto w-full max-w-7xl">{children}</div>

@@ -1,21 +1,21 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { 
-  Building2, 
-  Save, 
-  BellRing, 
-  Users, 
-  Server, 
-  Loader2, 
-  CheckCircle2, 
+import {
+  Building2,
+  Save,
+  BellRing,
+  Users,
+  Server,
+  Loader2,
+  CheckCircle2,
   Globe,
   Lock,
   RefreshCw,
   Settings as SettingsIcon,
   Laptop,
-  ExternalLink
+  ExternalLink,
+  ShieldAlert,
 } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import { Badge } from "../../../components/ui/badge";
@@ -52,14 +52,19 @@ interface NotificationSettings {
 
 export default function SettingsPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'company' | 'operation' | 'notifications' | 'users' | 'system'>('company');
+  const [activeTab, setActiveTab] = useState<
+    "company" | "operation" | "notifications" | "users" | "system"
+  >("company");
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isTestingRNDC, setIsTestingRNDC] = useState(false);
-  const [rndcStatus, setRndcStatus] = useState<'unknown' | 'success' | 'error'>('unknown');
-  
+  const [rndcStatus, setRndcStatus] = useState<"unknown" | "success" | "error">(
+    "unknown",
+  );
+
   // Notification Permission State
-  const [browserPermission, setBrowserPermission] = useState<NotificationPermission>('default');
+  const [browserPermission, setBrowserPermission] =
+    useState<NotificationPermission>("default");
 
   // --- STATE ---
   const [company, setCompany] = useState<CompanySettings>({
@@ -70,7 +75,7 @@ export default function SettingsPage() {
     phone: "(604) 444-5566",
     email: "operaciones@carga360.com",
     website: "www.carga360.com",
-    legalRepresentative: "Carlos Gerente"
+    legalRepresentative: "Carlos Gerente",
   });
 
   const [operation, setOperation] = useState<OperationalSettings>({
@@ -79,55 +84,63 @@ export default function SettingsPage() {
     companyId: "890900123",
     defaultRetention: 1,
     defaultOriginCity: "Medellín",
-    enableGPSIntegration: true
+    enableGPSIntegration: true,
   });
 
   const [notifications, setNotifications] = useState<NotificationSettings>({
     soatAlertDays: 15,
     licenseAlertDays: 30,
     maintenanceAlertKm: 5000,
-    emailNotifications: true
+    emailNotifications: true,
   });
 
   // --- EFFECT: LOAD SETTINGS ---
   useEffect(() => {
-      if (typeof window !== 'undefined') {
-          // Load Browser Permission
-          if ('Notification' in window) {
-              setBrowserPermission(Notification.permission);
-          }
-
-          // Load Saved Notification Settings
-          const savedNotifs = localStorage.getItem('carga360_settings_notifications');
-          if (savedNotifs) {
-              try {
-                  setNotifications(JSON.parse(savedNotifs));
-              } catch(e) { console.error("Error loading settings", e); }
-          }
+    if (typeof window !== "undefined") {
+      // Load Browser Permission
+      if ("Notification" in window) {
+        setBrowserPermission(Notification.permission);
       }
+
+      // Load Saved Notification Settings
+      const savedNotifs = localStorage.getItem(
+        "carga360_settings_notifications",
+      );
+      if (savedNotifs) {
+        try {
+          setNotifications(JSON.parse(savedNotifs));
+        } catch (e) {
+          console.error("Error loading settings", e);
+        }
+      }
+    }
   }, []);
 
   const requestBrowserPermission = async () => {
-      if (!('Notification' in window)) {
-          alert("Este navegador no soporta notificaciones de escritorio.");
-          return;
-      }
-      
-      const permission = await Notification.requestPermission();
-      setBrowserPermission(permission);
-      
-      if (permission === 'granted') {
-          new Notification("Carga360", { body: "Notificaciones activadas correctamente." });
-      }
-  };
+    if (!("Notification" in window)) {
+      alert("Este navegador no soporta notificaciones de escritorio.");
+      return;
+    }
 
+    const permission = await Notification.requestPermission();
+    setBrowserPermission(permission);
+
+    if (permission === "granted") {
+      new Notification("Carga360", {
+        body: "Notificaciones activadas correctamente.",
+      });
+    }
+  };
 
   // --- HANDLERS ---
   const handleSave = async () => {
     setIsSaving(true);
     setSaveSuccess(false);
-    localStorage.setItem('carga360_settings_notifications', JSON.stringify(notifications));
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    localStorage.setItem(
+      "carga360_settings_notifications",
+      JSON.stringify(notifications),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     setIsSaving(false);
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 3000);
@@ -135,30 +148,38 @@ export default function SettingsPage() {
 
   const testRNDCConnection = async () => {
     setIsTestingRNDC(true);
-    setRndcStatus('unknown');
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    setRndcStatus("unknown");
+    await new Promise((resolve) => setTimeout(resolve, 2000));
     setIsTestingRNDC(false);
-    setRndcStatus('success');
+    setRndcStatus("success");
   };
 
-
-  const TabButton = ({ id, label, icon: Icon }: { id: typeof activeTab, label: string, icon: any }) => (
+  const TabButton = ({
+    id,
+    label,
+    icon: Icon,
+  }: {
+    id: typeof activeTab;
+    label: string;
+    icon: any;
+  }) => (
     <button
       onClick={() => setActiveTab(id)}
       className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-all rounded-lg mb-1 ${
-        activeTab === id 
-          ? "bg-primary/10 text-primary shadow-sm" 
+        activeTab === id
+          ? "bg-primary/10 text-primary shadow-sm"
           : "text-muted-foreground hover:bg-muted hover:text-foreground"
       }`}
     >
-      <Icon className={`h-4 w-4 ${activeTab === id ? "text-primary" : "text-muted-foreground"}`} />
+      <Icon
+        className={`h-4 w-4 ${activeTab === id ? "text-primary" : "text-muted-foreground"}`}
+      />
       {label}
     </button>
   );
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-10">
-      
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/40 pb-6">
         <div>
@@ -170,202 +191,317 @@ export default function SettingsPage() {
             Parámetros globales y estructura de datos.
           </p>
         </div>
-        
+
         <div className="flex items-center gap-3">
-            {saveSuccess && (
-                <span className="text-sm text-emerald-600 font-medium flex items-center gap-1 animate-in slide-in-from-right-2">
-                    <CheckCircle2 className="h-4 w-4" /> Guardado
-                </span>
+          {saveSuccess && (
+            <span className="text-sm text-emerald-600 font-medium flex items-center gap-1 animate-in slide-in-from-right-2">
+              <CheckCircle2 className="h-4 w-4" /> Guardado
+            </span>
+          )}
+          <Button
+            onClick={handleSave}
+            disabled={isSaving}
+            className="min-w-[140px] shadow-lg shadow-primary/20"
+          >
+            {isSaving ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
             )}
-            <Button onClick={handleSave} disabled={isSaving} className="min-w-[140px] shadow-lg shadow-primary/20">
-                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                Guardar Cambios
-            </Button>
+            Guardar Cambios
+          </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
         {/* Sidebar */}
         <div className="lg:col-span-3 space-y-1">
           <div className="bg-card rounded-xl border shadow-sm p-2">
-              <div className="px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-widest">General</div>
-              <TabButton id="company" label="Empresa" icon={Building2} />
-              <TabButton id="operation" label="RNDC / Operación" icon={Server} />
-              <TabButton id="notifications" label="Alertas" icon={BellRing} />
-              
-              <div className="px-4 py-3 mt-4 text-xs font-bold text-muted-foreground uppercase tracking-widest">Técnico</div>
-              <TabButton id="users" label="Usuarios" icon={Users} />
-              <TabButton id="system" label="Sistema" icon={RefreshCw} />
+            <div className="px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-widest">
+              General
+            </div>
+            <TabButton id="company" label="Empresa" icon={Building2} />
+            <TabButton id="operation" label="RNDC / Operación" icon={Server} />
+            <TabButton id="notifications" label="Alertas" icon={BellRing} />
+
+            <div className="px-4 py-3 mt-4 text-xs font-bold text-muted-foreground uppercase tracking-widest">
+              Técnico
+            </div>
+            <TabButton id="users" label="Usuarios" icon={Users} />
+            <TabButton id="system" label="Sistema" icon={RefreshCw} />
           </div>
         </div>
 
         {/* Content */}
         <div className="lg:col-span-9 space-y-6">
-            
-            {/* TAB: COMPANY */}
-            {activeTab === 'company' && (
-                <div className="bg-card rounded-xl border shadow-sm p-6 space-y-8 animate-in slide-in-from-right-4 duration-300">
-                    <div>
-                        <h3 className="text-lg font-semibold flex items-center gap-2">
-                            <Building2 className="h-5 w-5 text-primary" /> Información Corporativa
-                        </h3>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Razón Social</label>
-                            <input value={company.name} onChange={(e) => setCompany({...company, name: e.target.value})} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">NIT</label>
-                            <input value={company.nit} onChange={(e) => setCompany({...company, nit: e.target.value})} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-                        </div>
-                        <div className="col-span-2 space-y-2">
-                            <label className="text-sm font-medium">Dirección</label>
-                            <input value={company.address} onChange={(e) => setCompany({...company, address: e.target.value})} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-                        </div>
-                    </div>
+          {/* TAB: COMPANY */}
+          {activeTab === "company" && (
+            <div className="bg-card rounded-xl border shadow-sm p-6 space-y-8 animate-in slide-in-from-right-4 duration-300">
+              <div>
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Building2 className="h-5 w-5 text-primary" /> Información
+                  Corporativa
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Razón Social</label>
+                  <input
+                    value={company.name}
+                    onChange={(e) =>
+                      setCompany({ ...company, name: e.target.value })
+                    }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  />
                 </div>
-            )}
-
-            {/* TAB: OPERATION */}
-            {activeTab === 'operation' && (
-                <div className="bg-card rounded-xl border shadow-sm p-6 space-y-6 animate-in slide-in-from-right-4 duration-300">
-                    <div className="flex items-start justify-between">
-                         <div>
-                            <h3 className="text-lg font-semibold flex items-center gap-2 text-blue-900">
-                                <Server className="h-5 w-5 text-blue-600" /> Integración RNDC
-                            </h3>
-                            <p className="text-sm text-muted-foreground mt-1">Configuración Webservice Ministerio de Transporte.</p>
-                        </div>
-                        <Badge variant={rndcStatus === 'success' ? 'success' : 'neutral'}>
-                            {rndcStatus === 'success' ? 'Conectado' : 'Sin Verificar'}
-                        </Badge>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Usuario</label>
-                            <input value={operation.rndcUser} onChange={(e) => setOperation({...operation, rndcUser: e.target.value})} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Contraseña</label>
-                            <input type="password" value={operation.rndcPass} onChange={(e) => setOperation({...operation, rndcPass: e.target.value})} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-                        </div>
-                        <Button type="button" onClick={testRNDCConnection} disabled={isTestingRNDC} variant="outline" className="w-full">
-                            {isTestingRNDC ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Server className="mr-2 h-4 w-4" />} Probar Conexión
-                        </Button>
-                    </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">NIT</label>
+                  <input
+                    value={company.nit}
+                    onChange={(e) =>
+                      setCompany({ ...company, nit: e.target.value })
+                    }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  />
                 </div>
-            )}
-
-            {/* TAB: NOTIFICATIONS */}
-            {activeTab === 'notifications' && (
-                <div className="bg-card rounded-xl border shadow-sm p-6 space-y-6 animate-in slide-in-from-right-4 duration-300">
-                     <div>
-                        <h3 className="text-lg font-semibold flex items-center gap-2">
-                            <BellRing className="h-5 w-5 text-primary" /> Configuración de Alertas
-                        </h3>
-                    </div>
-                    
-                    {/* BROWSER NOTIFICATIONS */}
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between">
-                        <div className="flex items-start gap-3">
-                            <div className="bg-blue-200 p-2 rounded-full text-blue-700">
-                                <Laptop className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h4 className="font-semibold text-blue-900">Notificaciones de Escritorio</h4>
-                                <p className="text-sm text-blue-700">Recibe alertas sobre vencimientos de SOAT, Tecnomecánica y Manifiestos aunque no estés viendo la página.</p>
-                            </div>
-                        </div>
-                        <div>
-                            {browserPermission === 'granted' ? (
-                                <Badge variant="success" className="flex items-center gap-1 h-8 px-3">
-                                    <CheckCircle2 className="h-4 w-4" /> Activas
-                                </Badge>
-                            ) : browserPermission === 'denied' ? (
-                                <Badge variant="destructive" className="h-8 px-3">Bloqueadas</Badge>
-                            ) : (
-                                <Button size="sm" onClick={requestBrowserPermission} className="bg-blue-600 hover:bg-blue-700">
-                                    Activar Ahora
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="space-y-4 pt-4 border-t">
-                        <h4 className="font-medium text-muted-foreground text-sm uppercase tracking-wide">Umbrales de Alerta</h4>
-                        <div className="flex justify-between items-center p-3 border rounded bg-white">
-                            <span className="text-sm font-medium text-slate-700">Alerta Vencimiento SOAT (Días antes)</span>
-                            <input 
-                                type="number" 
-                                className="w-24 h-9 border border-slate-300 rounded px-2 text-sm text-right bg-white text-slate-900 focus:outline-none focus:border-primary" 
-                                value={notifications.soatAlertDays} 
-                                onChange={(e) => setNotifications({...notifications, soatAlertDays: parseInt(e.target.value)})} 
-                            />
-                        </div>
-                        <div className="flex justify-between items-center p-3 border rounded bg-white">
-                            <span className="text-sm font-medium text-slate-700">Alerta Vencimiento Licencias (Días antes)</span>
-                            <input 
-                                type="number" 
-                                className="w-24 h-9 border border-slate-300 rounded px-2 text-sm text-right bg-white text-slate-900 focus:outline-none focus:border-primary" 
-                                value={notifications.licenseAlertDays} 
-                                onChange={(e) => setNotifications({...notifications, licenseAlertDays: parseInt(e.target.value)})} 
-                            />
-                        </div>
-                    </div>
+                <div className="col-span-2 space-y-2">
+                  <label className="text-sm font-medium">Dirección</label>
+                  <input
+                    value={company.address}
+                    onChange={(e) =>
+                      setCompany({ ...company, address: e.target.value })
+                    }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  />
                 </div>
-            )}
+              </div>
+            </div>
+          )}
 
-
-            {/* TAB: SYSTEM */}
-            {activeTab === 'system' && (
-                <div className="bg-card rounded-xl border shadow-sm p-6 space-y-6 animate-in slide-in-from-right-4 duration-300">
-                    <div>
-                        <h3 className="text-lg font-semibold flex items-center gap-2">
-                            <RefreshCw className="h-5 w-5 text-primary" /> Sistema y Enlaces Públicos
-                        </h3>
-                        <p className="text-sm text-muted-foreground mt-1">
-                            Accesos directos a portales externos y estado del sistema.
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="border rounded-lg p-4 flex flex-col justify-between hover:bg-slate-50 transition-colors">
-                            <div>
-                                <h4 className="font-semibold flex items-center gap-2">
-                                    <Globe className="h-4 w-4 text-blue-600" /> Portal de Rastreo
-                                </h4>
-                                <p className="text-xs text-muted-foreground mt-2">
-                                    Página pública para que los clientes consulten el estado de sus envíos mediante número de guía.
-                                </p>
-                            </div>
-                            <div className="mt-4 pt-4 border-t flex items-center justify-between">
-                                <span className="text-xs font-mono bg-slate-100 px-2 py-1 rounded">/tracking</span>
-                                <Link href="/tracking" target="_blank">
-                                    <Button size="sm" variant="outline" className="gap-2">
-                                        Abrir <ExternalLink className="h-3 w-3" />
-                                    </Button>
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
+          {/* TAB: OPERATION */}
+          {activeTab === "operation" && (
+            <div className="bg-card rounded-xl border shadow-sm p-6 space-y-6 animate-in slide-in-from-right-4 duration-300">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold flex items-center gap-2 text-blue-900">
+                    <Server className="h-5 w-5 text-blue-600" /> Integración
+                    RNDC
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Configuración Webservice Ministerio de Transporte.
+                  </p>
                 </div>
-            )}
+                <Badge
+                  variant={rndcStatus === "success" ? "success" : "neutral"}
+                >
+                  {rndcStatus === "success" ? "Conectado" : "Sin Verificar"}
+                </Badge>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Usuario</label>
+                  <input
+                    value={operation.rndcUser}
+                    onChange={(e) =>
+                      setOperation({ ...operation, rndcUser: e.target.value })
+                    }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Contraseña</label>
+                  <input
+                    type="password"
+                    value={operation.rndcPass}
+                    onChange={(e) =>
+                      setOperation({ ...operation, rndcPass: e.target.value })
+                    }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  onClick={testRNDCConnection}
+                  disabled={isTestingRNDC}
+                  variant="outline"
+                  className="w-full"
+                >
+                  {isTestingRNDC ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Server className="mr-2 h-4 w-4" />
+                  )}{" "}
+                  Probar Conexión
+                </Button>
+              </div>
+            </div>
+          )}
 
-            {/* TAB: USERS */}
-            {activeTab === 'users' && (
-                <div className="bg-card rounded-xl border shadow-sm p-6 flex flex-col items-center justify-center text-center h-64 animate-in slide-in-from-right-4 duration-300">
-                    <div className="h-12 w-12 bg-muted rounded-full flex items-center justify-center mb-4">
-                        <Lock className="h-6 w-6 text-muted-foreground" />
-                    </div>
-                    <h3 className="font-semibold">Área Restringida</h3>
-                    <p className="text-sm text-muted-foreground max-w-sm mt-2">
-                        Esta sección requiere permisos de super-administrador.
+          {/* TAB: NOTIFICATIONS */}
+          {activeTab === "notifications" && (
+            <div className="bg-card rounded-xl border shadow-sm p-6 space-y-6 animate-in slide-in-from-right-4 duration-300">
+              <div>
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <BellRing className="h-5 w-5 text-primary" /> Configuración de
+                  Alertas
+                </h3>
+              </div>
+
+              {/* BROWSER NOTIFICATIONS */}
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between">
+                <div className="flex items-start gap-3">
+                  <div className="bg-blue-200 p-2 rounded-full text-blue-700">
+                    <Laptop className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-blue-900">
+                      Notificaciones de Escritorio
+                    </h4>
+                    <p className="text-sm text-blue-700">
+                      Recibe alertas sobre vencimientos de SOAT, Tecnomecánica y
+                      Manifiestos aunque no estés viendo la página.
                     </p>
+                  </div>
                 </div>
-            )}
+                <div>
+                  {browserPermission === "granted" ? (
+                    <Badge
+                      variant="success"
+                      className="flex items-center gap-1 h-8 px-3"
+                    >
+                      <CheckCircle2 className="h-4 w-4" /> Activas
+                    </Badge>
+                  ) : browserPermission === "denied" ? (
+                    <Badge variant="destructive" className="h-8 px-3">
+                      Bloqueadas
+                    </Badge>
+                  ) : (
+                    <Button
+                      size="sm"
+                      onClick={requestBrowserPermission}
+                      className="bg-blue-600 hover:bg-blue-700"
+                    >
+                      Activar Ahora
+                    </Button>
+                  )}
+                </div>
+              </div>
 
+              <div className="space-y-4 pt-4 border-t">
+                <h4 className="font-medium text-muted-foreground text-sm uppercase tracking-wide">
+                  Umbrales de Alerta
+                </h4>
+                <div className="flex justify-between items-center p-3 border rounded bg-white">
+                  <span className="text-sm font-medium text-slate-700">
+                    Alerta Vencimiento SOAT (Días antes)
+                  </span>
+                  <input
+                    type="number"
+                    className="w-24 h-9 border border-slate-300 rounded px-2 text-sm text-right bg-white text-slate-900 focus:outline-none focus:border-primary"
+                    value={notifications.soatAlertDays}
+                    onChange={(e) =>
+                      setNotifications({
+                        ...notifications,
+                        soatAlertDays: parseInt(e.target.value),
+                      })
+                    }
+                  />
+                </div>
+                <div className="flex justify-between items-center p-3 border rounded bg-white">
+                  <span className="text-sm font-medium text-slate-700">
+                    Alerta Vencimiento Licencias (Días antes)
+                  </span>
+                  <input
+                    type="number"
+                    className="w-24 h-9 border border-slate-300 rounded px-2 text-sm text-right bg-white text-slate-900 focus:outline-none focus:border-primary"
+                    value={notifications.licenseAlertDays}
+                    onChange={(e) =>
+                      setNotifications({
+                        ...notifications,
+                        licenseAlertDays: parseInt(e.target.value),
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB: SYSTEM */}
+          {activeTab === "system" && (
+            <div className="bg-card rounded-xl border shadow-sm p-6 space-y-6 animate-in slide-in-from-right-4 duration-300">
+              <div>
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <RefreshCw className="h-5 w-5 text-primary" /> Sistema y
+                  Enlaces Públicos
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Accesos directos a portales externos y estado del sistema.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="border rounded-lg p-4 flex flex-col justify-between hover:bg-slate-50 transition-colors">
+                  <div>
+                    <h4 className="font-semibold flex items-center gap-2">
+                      <Globe className="h-4 w-4 text-blue-600" /> Portal de
+                      Rastreo
+                    </h4>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Página pública para que los clientes consulten el estado
+                      de sus envíos mediante número de guía.
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-4 border-t flex items-center justify-between">
+                    <span className="text-xs font-mono bg-slate-100 px-2 py-1 rounded">
+                      /tracking
+                    </span>
+                    <Link href="/tracking" target="_blank">
+                      <Button size="sm" variant="outline" className="gap-2">
+                        Abrir <ExternalLink className="h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="border rounded-lg p-4 flex flex-col justify-between hover:bg-slate-50 transition-colors">
+                  <div>
+                    <h4 className="font-semibold flex items-center gap-2">
+                      <ShieldAlert className="h-4 w-4 text-amber-600" /> Módulo
+                      LA/FT
+                    </h4>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Módulo especializado para la gestión y consulta de listas
+                      restrictivas y cumplimiento normativo (LA/FT).
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-4 border-t flex items-center justify-between">
+                    <span className="text-xs font-mono bg-slate-100 px-2 py-1 rounded">
+                      /dashboard/compliance
+                    </span>
+                    <Link href="/dashboard/compliance">
+                      <Button size="sm" variant="outline" className="gap-2">
+                        Ir al Módulo <ExternalLink className="h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB: USERS */}
+          {activeTab === "users" && (
+            <div className="bg-card rounded-xl border shadow-sm p-6 flex flex-col items-center justify-center text-center h-64 animate-in slide-in-from-right-4 duration-300">
+              <div className="h-12 w-12 bg-muted rounded-full flex items-center justify-center mb-4">
+                <Lock className="h-6 w-6 text-muted-foreground" />
+              </div>
+              <h3 className="font-semibold">Área Restringida</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mt-2">
+                Esta sección requiere permisos de super-administrador.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

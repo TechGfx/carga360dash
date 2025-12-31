@@ -1,7 +1,9 @@
-// src/components/admin/TenantList.tsx
-import { Building, PlusCircle } from "lucide-react";
+"use client";
+
+import { Building, PlusCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { createSupabaseServerClient } from "../../lib/supabase-server";
+import { useEffect, useState } from "react";
+import { createClient } from "../../lib/supabase";
 import {
   Table,
   TableBody,
@@ -10,76 +12,102 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { format } from "date-fns";
 
-// Hacemos que el componente sea asíncrono para poder hacer fetching de datos del lado del servidor.
-export async function TenantList() {
-  const supabase = await createSupabaseServerClient();
+interface Tenant {
+  id: string;
+  name: string;
+  subdomain: string;
+  created_at: string;
+  // Agrega otros campos que tengas
+}
 
-  // Como Superadmin, tu RLS te permite ver todos los tenants.
-  const { data: tenants, error } = await supabase
-    .from("tenants")
-    .select("*")
-    .order("created_at", { ascending: false });
+export function TenantList() {
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  if (error) {
-    return <p className="text-red-500">Error al cargar las empresas: {error.message}</p>;
+  useEffect(() => {
+    const fetchTenants = async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("tenants")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Error fetching tenants:", error);
+      } else {
+        setTenants(data || []);
+      }
+      setLoading(false);
+    };
+
+    fetchTenants();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
   }
 
   return (
-    <div className="mt-8 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
-      <div className="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h2 className="text-lg font-bold flex items-center gap-2">
-            <Building className="h-5 w-5" />
-            Empresas Registradas
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Gestiona todas las empresas (tenants) de la plataforma.
-          </p>
-        </div>
-        <Link href="/admin/empresas/nueva">
-          <Button>
-            <PlusCircle className="h-4 w-4 mr-2" />
-            Añadir Empresa
-          </Button>
+    <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold flex items-center gap-2">
+          <Building className="h-6 w-6" />
+          Empresas
+        </h2>
+        <Link
+          href="/admin/empresas/nueva"
+          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
+        >
+          <PlusCircle className="h-4 w-4" />
+          Nueva Empresa
         </Link>
       </div>
-      <div className="p-2">
-        <Table>
-          <TableHeader>
+
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nombre</TableHead>
+            <TableHead>Subdominio</TableHead>
+            <TableHead>Fecha de Creación</TableHead>
+            <TableHead>Acciones</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tenants.length === 0 ? (
             <TableRow>
-              <TableHead className="w-[300px]">Nombre de la Empresa</TableHead>
-              <TableHead>Subdominio</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead className="text-right">Fecha de Registro</TableHead>
+              <TableCell
+                colSpan={4}
+                className="text-center text-muted-foreground"
+              >
+                No hay empresas registradas
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tenants.map((tenant) => (
-              <TableRow key={tenant.id} className="hover:bg-slate-50 dark:hover:bg-slate-900">
-                <TableCell className="font-medium">{tenant.name}</TableCell>
-                <TableCell className="font-mono text-xs">{tenant.subdomain}.carga360.com</TableCell>
+          ) : (
+            tenants.map((tenant) => (
+              <TableRow key={tenant.id}>
+                <TableCell>{tenant.name}</TableCell>
+                <TableCell>{tenant.subdomain}</TableCell>
                 <TableCell>
-                  <Badge variant="success">Activa</Badge>
+                  {new Date(tenant.created_at).toLocaleDateString()}
                 </TableCell>
-                <TableCell className="text-right text-muted-foreground text-sm">
-                  {format(new Date(tenant.created_at!), "dd MMM, yyyy")}
+                <TableCell>
+                  <Link
+                    href={`/admin/tenants/${tenant.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    Ver detalles
+                  </Link>
                 </TableCell>
               </TableRow>
-            ))}
-             {tenants.length === 0 && (
-                <TableRow>
-                    <TableCell colSpan={4} className="h-24 text-center">
-                        Aún no se han creado empresas.
-                    </TableCell>
-                </TableRow>
-             )}
-          </TableBody>
-        </Table>
-      </div>
+            ))
+          )}
+        </TableBody>
+      </Table>
     </div>
   );
 }

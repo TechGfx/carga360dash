@@ -1,7 +1,8 @@
 // src/app/(admin)/admin/page.tsx
-import { Suspense } from "react";
-import { Users, Building, DollarSign, Loader2 } from "lucide-react";
-import { TenantList } from "../../../components/admin/TenantList";
+import { Users, Building, DollarSign, UserPlus } from "lucide-react";
+import Link from "next/link";
+import { AdminTabs } from "../../../components/admin/AdminTabs";
+import { Button } from "@/components/ui/button";
 
 // Componente para las tarjetas de estadísticas
 function StatCard({
@@ -29,10 +30,22 @@ function StatCard({
 export default function AdminDashboardPage() {
   return (
     <div>
-      <h1 className="text-3xl font-bold">Dashboard de Superadministrador</h1>
-      <p className="text-muted-foreground mt-1">
-        Una vista general de toda la plataforma Carga360.
-      </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">
+            Dashboard de Superadministrador
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Una vista general de toda la plataforma Carga360.
+          </p>
+        </div>
+        <Link href="/admin/usuarios/nuevo">
+          <Button>
+            <UserPlus className="h-4 w-4 mr-2" />
+            Crear Usuario
+          </Button>
+        </Link>
+      </div>
 
       {/* Grid de Estadísticas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
@@ -41,16 +54,8 @@ export default function AdminDashboardPage() {
         <StatCard title="Ingresos Mensuales" value="$0" icon={DollarSign} />
       </div>
 
-      {/* Suspense para la carga de la tabla de tenants */}
-      <Suspense
-        fallback={
-          <div className="mt-8 flex items-center justify-center h-64 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
-        }
-      >
-        <TenantList />
-      </Suspense>
+      {/* Tabs para mostrar Empresas y Usuarios */}
+      <AdminTabs />
     </div>
   );
 }
