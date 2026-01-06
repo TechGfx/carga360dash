@@ -9,7 +9,7 @@ lerna-debug.log*
 
 node_modules
 <<<<<<< HEAD
-.next
+.next/
 next
 =======
 >>>>>>> 9512943437e087233e544770178480df0f8c6177
