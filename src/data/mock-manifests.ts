@@ -1,9 +1,16 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 import { Manifest } from "../types/manifest";
 
 export const mockManifests: Manifest[] = [
   {
     id: "102",
+<<<<<<< HEAD
     tenant_id: "00000000-0000-0000-0000-000000000001",
+=======
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     numero_manifiesto: "MAN-2024-002",
     fecha_emision: "2024-03-18",
     conductor_id: "102", // Antonio Morales
@@ -34,11 +41,18 @@ export const mockManifests: Manifest[] = [
     observaciones: "Entregado sin novedades.",
     conductor_nombre: "Antonio Morales",
     vehiculo_placa: "WXZ-123",
+<<<<<<< HEAD
     ruta_nombre: "Medellín - Cali",
   },
   {
     id: "103",
     tenant_id: "00000000-0000-0000-0000-000000000001",
+=======
+    ruta_nombre: "Medellín - Cali"
+  },
+  {
+    id: "103",
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     numero_manifiesto: "MAN-2024-003",
     fecha_emision: "2024-03-21",
     conductor_id: "103", // Luis Mora
@@ -61,17 +75,28 @@ export const mockManifests: Manifest[] = [
     titular_nombre: "Luis Mora",
     titular_cedula: "10203040",
     estado: "en_transito", // En tránsito activo
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     rndc_estado: "autorizado",
     rndc_numero_autorizacion: "332110055",
 
     conductor_nombre: "Luis Mora",
     vehiculo_placa: "TPL-456",
+<<<<<<< HEAD
     ruta_nombre: "Medellín - Cartagena",
   },
   {
     id: "104",
     tenant_id: "00000000-0000-0000-0000-000000000001",
+=======
+    ruta_nombre: "Medellín - Cartagena"
+  },
+  {
+    id: "104",
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     numero_manifiesto: "MAN-2024-004",
     fecha_emision: "2024-03-22",
     conductor_id: "104", // Nahuel Fernandez
@@ -97,11 +122,18 @@ export const mockManifests: Manifest[] = [
     rndc_estado: "pendiente",
     conductor_nombre: "Nahuel Fernandez",
     vehiculo_placa: "SXM-001",
+<<<<<<< HEAD
     ruta_nombre: "Urbano Medellín",
   },
   {
     id: "105",
     tenant_id: "00000000-0000-0000-0000-000000000001",
+=======
+    ruta_nombre: "Urbano Medellín"
+  },
+  {
+    id: "105",
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     numero_manifiesto: "MAN-2024-005",
     fecha_emision: "2024-03-23",
     conductor_id: "105", // Manuel Estrada
@@ -127,6 +159,11 @@ export const mockManifests: Manifest[] = [
     rndc_estado: "autorizado",
     conductor_nombre: "Manuel Estrada",
     vehiculo_placa: "JJL-555",
+<<<<<<< HEAD
     ruta_nombre: "Cali - Bogotá",
   },
+=======
+    ruta_nombre: "Cali - Bogotá"
+  }
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 ];

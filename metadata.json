@@ -1,5 +1,9 @@
 {
   "name": "Carga360",
+<<<<<<< HEAD
   "description": "El software operativo de carga más completo, moderno y funcional de Colombia",
+=======
+  "description": "A professional logistics and route management dashboard using Next.js 15, Supabase, and Tailwind CSS.",
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
   "requestFramePermissions": []
 }

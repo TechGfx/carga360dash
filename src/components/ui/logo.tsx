@@ -51,11 +51,19 @@ export function LogoIcon({ className, lightMode = false, ...props }: LogoProps) 
 
 export function LogoFull({ className, lightMode = false }: { className?: string, lightMode?: boolean }) {
   return (
+<<<<<<< HEAD
     <div className={cn("flex items-center gap-2", className)} suppressHydrationWarning>
       <LogoIcon className={cn("h-8 w-8", lightMode ? "" : "text-slate-800 dark:text-white")} lightMode={lightMode} />
       <span className={cn(
         "font-bold text-xl tracking-tight transition-colors",
         lightMode ? "text-white" : "text-slate-800 dark:text-foreground"
+=======
+    <div className={cn("flex items-center gap-2", className)}>
+      <LogoIcon className="h-8 w-8" lightMode={lightMode} />
+      <span className={cn(
+        "font-bold text-xl tracking-tight transition-colors",
+        lightMode ? "text-white" : "text-foreground"
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
       )}>
         Carga360
       </span>

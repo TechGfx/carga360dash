@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 "use client";
+=======
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 
 import React, { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";

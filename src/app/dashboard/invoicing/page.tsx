@@ -39,10 +39,14 @@ const invoiceSchema = z.object({
   payment_method: z.enum(['1', '2']),
   payment_due_date: z.string().min(1, "Fecha vencimiento requerida"),
   
+<<<<<<< HEAD
   status: z.enum(['borrador', 'firmada', 'enviada_dian', 'validada', 'rechazada', 'notificada_cliente']),
   // Fix: Add missing fields from InvoiceFormData to prevent type mismatch in useForm
   items: z.array(z.any()).default([]),
   pdf_url: z.string().optional()
+=======
+  status: z.enum(['borrador', 'firmada', 'enviada_dian', 'validada', 'rechazada', 'notificada_cliente'])
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 });
 
 export default function InvoicingPage() {
@@ -56,9 +60,14 @@ export default function InvoicingPage() {
   
   const [emittingId, setEmittingId] = useState<string | null>(null);
 
+<<<<<<< HEAD
   // Fix: Cast resolver to any to handle complex generic mapping between Zod inference and Omit-based InvoiceFormData
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<InvoiceFormData>({
     resolver: zodResolver(invoiceSchema) as any,
+=======
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<InvoiceFormData>({
+    resolver: zodResolver(invoiceSchema),
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     defaultValues: {
       prefix: "SETT",
       company_name: "TRANSPORTES CARGA360 S.A.S.",
@@ -267,12 +276,20 @@ export default function InvoicingPage() {
                       <div className="space-y-2">
                           <label className="text-sm font-medium">Cliente (Razón Social)</label>
                           <input {...register("client_name")} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+<<<<<<< HEAD
                           {errors.client_name && <span className="text-xs text-destructive">{(errors.client_name.message as string)}</span>}
+=======
+                          {errors.client_name && <span className="text-xs text-destructive">{errors.client_name.message}</span>}
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
                       </div>
                       <div className="space-y-2">
                           <label className="text-sm font-medium">NIT / Cédula</label>
                           <input {...register("client_nit")} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+<<<<<<< HEAD
                           {errors.client_nit && <span className="text-xs text-destructive">{(errors.client_nit.message as string)}</span>}
+=======
+                          {errors.client_nit && <span className="text-xs text-destructive">{errors.client_nit.message}</span>}
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
                       </div>
                   </div>
 
@@ -280,12 +297,20 @@ export default function InvoicingPage() {
                       <div className="space-y-2">
                           <label className="text-sm font-medium">Email Recepción</label>
                           <input {...register("client_email")} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+<<<<<<< HEAD
                           {errors.client_email && <span className="text-xs text-destructive">{(errors.client_email.message as string)}</span>}
+=======
+                          {errors.client_email && <span className="text-xs text-destructive">{errors.client_email.message}</span>}
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
                       </div>
                       <div className="space-y-2">
                           <label className="text-sm font-medium">Fecha Vencimiento</label>
                           <input type="date" {...register("payment_due_date")} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+<<<<<<< HEAD
                           {errors.payment_due_date && <span className="text-xs text-destructive">{(errors.payment_due_date.message as string)}</span>}
+=======
+                          {errors.payment_due_date && <span className="text-xs text-destructive">{errors.payment_due_date.message}</span>}
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
                       </div>
                   </div>
 
@@ -295,7 +320,11 @@ export default function InvoicingPage() {
                        {...register("client_address")}
                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                      />
+<<<<<<< HEAD
                      {errors.client_address && <span className="text-xs text-destructive">{(errors.client_address.message as string)}</span>}
+=======
+                     {errors.client_address && <span className="text-xs text-destructive">{errors.client_address.message}</span>}
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
                   </div>
 
                   <div className="p-3 bg-muted rounded border border-border space-y-3">

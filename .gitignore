@@ -8,8 +8,11 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+<<<<<<< HEAD
 .next
 next
+=======
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 dist
 dist-ssr
 *.local
@@ -19,11 +22,17 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .DS_Store
+<<<<<<< HEAD
 .next/*
+=======
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+<<<<<<< HEAD
 
 certificates
+=======
+>>>>>>> 9512943437e087233e544770178480df0f8c6177

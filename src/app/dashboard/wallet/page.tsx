@@ -271,7 +271,11 @@ export default function WalletPage() {
                           <TableRow>
                               <TableHead>Cliente</TableHead>
                               <TableHead className="text-right">Total Deuda</TableHead>
+<<<<<<< HEAD
                               <TableHead className="text-right">Vencido ({">"}30 días)</TableHead>
+=======
+                              <TableHead className="text-right">Vencido (>30 días)</TableHead>
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
                               <TableHead className="text-center">Facturas</TableHead>
                               <TableHead className="text-center">Riesgo</TableHead>
                               <TableHead></TableHead>

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { createClient } from "../supabase";
 import { Driver, DriverFormData } from "../../types/driver";
 import { verifyEntityStatus } from "./compliance";
@@ -86,20 +87,47 @@ export const getDrivers = async () => {
     if (fallbackError) throw fallbackError;
     return data || [];
   }
+=======
+
+import { createClient } from '../supabase';
+import { Driver, DriverFormData } from '../../types/driver';
+import { verifyEntityStatus } from './compliance';
+
+export const getDrivers = async () => {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('conductores')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data as Driver[];
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 };
 
 export const createDriver = async (driver: DriverFormData) => {
   // 1. TRIGGER DE SEGURIDAD (LA/FT)
   console.log("Verificando antecedentes LA/FT...");
+<<<<<<< HEAD
   const securityCheck = await verifyEntityStatus(driver.cedula, "conductor");
 
   if (!securityCheck.allowed) {
     throw new Error(securityCheck.reason);
+=======
+  const securityCheck = await verifyEntityStatus(driver.cedula, 'conductor');
+  
+  if (!securityCheck.allowed) {
+      throw new Error(securityCheck.reason);
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
   }
 
   const supabase = createClient();
   const { data, error } = await supabase
+<<<<<<< HEAD
     .from("conductores")
+=======
+    .from('conductores')
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     .insert([driver])
     .select()
     .single();
@@ -108,6 +136,7 @@ export const createDriver = async (driver: DriverFormData) => {
   return data as Driver;
 };
 
+<<<<<<< HEAD
 export const updateDriver = async (
   id: string,
   driver: Partial<DriverFormData>,
@@ -116,13 +145,26 @@ export const updateDriver = async (
   if (driver.cedula) {
     const securityCheck = await verifyEntityStatus(driver.cedula, "conductor");
     if (!securityCheck.allowed) throw new Error(securityCheck.reason);
+=======
+export const updateDriver = async (id: string, driver: Partial<DriverFormData>) => {
+  // También verificamos al actualizar, por si cambian la cédula a una reportada
+  if (driver.cedula) {
+      const securityCheck = await verifyEntityStatus(driver.cedula, 'conductor');
+      if (!securityCheck.allowed) throw new Error(securityCheck.reason);
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
   }
 
   const supabase = createClient();
   const { data, error } = await supabase
+<<<<<<< HEAD
     .from("conductores")
     .update(driver)
     .eq("id", id)
+=======
+    .from('conductores')
+    .update(driver)
+    .eq('id', id)
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     .select()
     .single();
 
@@ -132,7 +174,14 @@ export const updateDriver = async (
 
 export const deleteDriver = async (id: string) => {
   const supabase = createClient();
+<<<<<<< HEAD
   const { error } = await supabase.from("conductores").delete().eq("id", id);
+=======
+  const { error } = await supabase
+    .from('conductores')
+    .delete()
+    .eq('id', id);
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 
   if (error) throw error;
   return true;

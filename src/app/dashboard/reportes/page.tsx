@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 "use client";
+=======
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 
 import React, { useState, useEffect } from "react";
 import { createClient } from "../../../lib/supabase";
@@ -147,9 +150,15 @@ export default function ReportsPage() {
 
         // Manual Joins for performance and safety (avoiding recursive join issues)
         // 1. Get unique IDs
+<<<<<<< HEAD
         const driverIds = Array.from(new Set(manifests.map((m: any) => m.conductor_id)));
         const routeIds = Array.from(new Set(manifests.map((m: any) => m.ruta_id)));
         const vehicleIds = Array.from(new Set(manifests.map((m: any) => m.vehiculo_id)));
+=======
+        const driverIds = [...new Set(manifests.map((m: any) => m.conductor_id))];
+        const routeIds = [...new Set(manifests.map((m: any) => m.ruta_id))];
+        const vehicleIds = [...new Set(manifests.map((m: any) => m.vehiculo_id))];
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 
         // 2. Fetch related data
         const [driversRes, routesRes, vehiclesRes] = await Promise.all([

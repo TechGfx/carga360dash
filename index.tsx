@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Loader2 } from 'lucide-react';
@@ -31,14 +32,47 @@ import TrackingPage from '@/app/tracking/page';
 // Auth & Libs
 import LoginPage from '@/app/login/page';
 import { createClient } from '@/lib/supabase';
+=======
+
+import React, { useState, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import RootLayout from './src/app/layout';
+import DashboardLayout from './src/app/dashboard/layout';
+import DashboardPage from './src/app/dashboard/page';
+import DriversPage from './src/app/dashboard/drivers/page';
+import RoutesPage from './src/app/dashboard/routes/page';
+import VehiclesPage from './src/app/dashboard/vehicles/page';
+// New Pages
+import ManifestsPage from './src/app/dashboard/manifests/page';
+import RemesasPage from './src/app/dashboard/remesas/page'; 
+import InvoicingPage from './src/app/dashboard/invoicing/page'; 
+import SettingsPage from './src/app/dashboard/settings/page';
+import MaintenancePage from './src/app/dashboard/maintenance/page';
+import AssistantPage from './src/app/dashboard/assistant/page'; 
+import ReportsPage from './src/app/dashboard/reportes/page'; 
+import HRPage from './src/app/dashboard/hr/page';
+import CostsPage from './src/app/dashboard/costs/page';
+import WalletPage from './src/app/dashboard/wallet/page'; 
+import CompliancePage from './src/app/dashboard/compliance/page'; // NEW
+// Public Pages
+import TrackingPage from './src/app/tracking/page';
+// Auth
+import LoginPage from './src/app/login/page';
+import { createClient } from './src/lib/supabase';
+import { Loader2 } from 'lucide-react';
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 
 const App = () => {
   // 1. Initialize from Hash to avoid path issues in sandboxed environments
   // If hash is empty (e.g. site root), default to '/'
   const [currentPath, setCurrentPath] = useState(() => {
     if (typeof window !== 'undefined') {
+<<<<<<< HEAD
       const path = window.location.hash.slice(1) || '/';
       return path;
+=======
+      return window.location.hash.slice(1) || '/';
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     }
     return '/';
   });
@@ -47,6 +81,10 @@ const App = () => {
     const handleNavigate = (event: Event) => {
       const customEvent = event as CustomEvent<string>;
       const path = customEvent.detail;
+<<<<<<< HEAD
+=======
+      
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
       // Update State immediately
       setCurrentPath(path);
       
@@ -212,10 +250,14 @@ const App = () => {
   );
 };
 
+<<<<<<< HEAD
 const rootElement = document.getElementById('root');
 if (!rootElement) {
   console.error('Root element not found!');
   throw new Error('Root element #root not found');
 }
 const root = createRoot(rootElement);
+=======
+const root = createRoot(document.getElementById('root')!);
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 root.render(<App />);

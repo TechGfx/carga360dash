@@ -44,17 +44,25 @@ export function ThemeProvider({
   }, [storageKey]);
 
   useEffect(() => {
+<<<<<<< HEAD
     if (!mounted) return;
+=======
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
     const root = window.document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(theme);
     localStorage.setItem(storageKey, theme);
+<<<<<<< HEAD
   }, [theme, storageKey, mounted]);
+=======
+  }, [theme, storageKey]);
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 
   const toggleTheme = () => {
       setTheme(prev => prev === "light" ? "dark" : "light");
   };
 
+<<<<<<< HEAD
   // Retornar el contenido con el tema por defecto durante la hidratación para evitar diferencias
   // El useEffect se encargará de actualizar el tema real después de montar
 
@@ -64,6 +72,18 @@ export function ThemeProvider({
     </ThemeProviderContext.Provider>
   );
 };
+=======
+  if (!mounted) {
+      return null;
+  }
+
+  return (
+    <ThemeProviderContext.Provider value={{ theme, setTheme, toggleTheme }} {...{ value: { theme, setTheme, toggleTheme } }}>
+      {children}
+    </ThemeProviderContext.Provider>
+  );
+}
+>>>>>>> 9512943437e087233e544770178480df0f8c6177
 
 export const useTheme = () => {
   const context = useContext(ThemeProviderContext);
