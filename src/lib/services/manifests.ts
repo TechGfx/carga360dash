@@ -7,6 +7,30 @@ import { verifyEntityStatus } from "./compliance"; // Gatekeeper
 // Config dummy for RNDC simulation
 const RNDC_CONFIG = { user: "USUARIO1", password: "PW", nit: "900301001" };
 
+export async function getManifestById(id: string) {
+  const supabase = createClient();
+
+  const { data, error } = await supabase
+    .from("manifiestos")
+    .select(
+      `
+      *,
+      ruta:rutas(id, origen, destino),
+      conductor:conductor_id(id, nombre, cedula),
+      vehiculo:vehiculo_id(id, placa, marca, modelo, vencimiento_soat, tipo)
+    `,
+    )
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    console.error("Error fetching manifest by id:", error);
+    return null;
+  }
+
+  return data;
+}
+
 export const getManifests = async () => {
   const supabase = createClient();
   const {

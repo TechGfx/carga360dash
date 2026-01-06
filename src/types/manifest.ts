@@ -1,4 +1,6 @@
 import { Route } from "./route";
+import { Driver } from "./driver";
+import { Vehicle } from "./vehicle";
 
 export type ManifestStatus =
   | "borrador"
@@ -78,6 +80,8 @@ export interface Manifest {
   vehiculo_remolque?: string;
   ruta_nombre?: string;
   ruta?: Route;
+  conductor?: Driver;
+  vehiculo?: Vehicle;
 }
 
 export type ManifestFormData = Omit<

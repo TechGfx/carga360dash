@@ -1,14 +1,15 @@
 "use server";
 
-import { createServerClient } from "@supabase/ssr";
+import "server-only";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { cookies } from "next/cookies";
+import { cookies } from "next/headers";
 
 type EntidadTipo = "vehiculo" | "conductor" | "empresa" | "carga";
 
 export async function uploadDocumentAction(formData: FormData) {
   // Security Guardrail: First, check if there is an active user session.
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,12 +19,20 @@ export async function uploadDocumentAction(formData: FormData) {
         getAll() {
           return cookieStore.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(
+          cookiesToSet: {
+            name: string;
+            value: string;
+            options: CookieOptions;
+          }[],
+        ) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options),
-            );
-          } catch {}
+            cookiesToSet.forEach(({ name, value, options }) => {
+              cookieStore.set(name, value, options);
+            });
+          } catch {
+            // Ignorable: can fail in Server Components without middleware
+          }
         },
       },
     },
@@ -40,11 +49,11 @@ export async function uploadDocumentAction(formData: FormData) {
     };
   }
 
-  const file = formData.get("file") as File;
-  const docName = formData.get("docName") as string;
-  const expiryDate = formData.get("expiryDate") as string;
-  const entityId = formData.get("entityId") as string;
-  const entityType = formData.get("entityType") as EntidadTipo;
+  const file = formData.get("file") as File | null;
+  const docName = formData.get("docName") as string | null;
+  const expiryDate = formData.get("expiryDate") as string | null;
+  const entityId = formData.get("entityId") as string | null;
+  const entityType = formData.get("entityType") as EntidadTipo | null;
 
   if (!file || file.size === 0 || !docName || !entityId || !entityType) {
     return {
@@ -54,7 +63,7 @@ export async function uploadDocumentAction(formData: FormData) {
   }
 
   // Create Admin client to bypass RLS
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_KEY!;
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_KEY;
 
   if (!supabaseServiceKey) {
     return {
@@ -77,7 +86,7 @@ export async function uploadDocumentAction(formData: FormData) {
   const filePath = `${entityType}/${entityId}/${Date.now()}-${file.name}`;
 
   // 1. Subir a Storage
-  const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
+  const { error: uploadError } = await supabaseAdmin.storage
     .from("documentos")
     .upload(filePath, file);
 
@@ -98,26 +107,28 @@ export async function uploadDocumentAction(formData: FormData) {
       entidad_id: entityId,
       entidad_tipo: entityType,
       storage_path: filePath,
-      user_id: session.user.id, // Stamp the user_id for ownership
+      user_id: session.user.id,
     })
     .select()
     .single();
 
   if (dbError || !newDocument) {
     console.error("Database Error:", dbError);
-    await supabaseAdmin.storage.from("documentos").remove([filePath]); // Rollback
+    await supabaseAdmin.storage.from("documentos").remove([filePath]);
     return {
       success: false,
-      error: `Error de Base de Datos: ${dbError?.message || "No se pudo crear el registro del documento."}`,
+      error: dbError?.message || "No se pudo crear el registro del documento.",
     };
   }
 
   // 3. Crear un registro de validación por defecto
   let defaultStatus: "valido" | "vencido" = "valido";
+
   if (expiryDate) {
     const expiry = new Date(expiryDate);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+
     if (expiry < today) {
       defaultStatus = "vencido";
     }

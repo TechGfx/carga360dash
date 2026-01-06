@@ -6,15 +6,31 @@ import { Button } from "../../../components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "../../../components/ui/dialog";
-import { NewDispatchWizard } from "./components/NewDispatchWizard";
-import { DispatchKanban } from "./components/DispatchKanban";
+import { OrdenCargaWizard } from "./components/orden-carga/OrdenCargaWizard";
+import { OrdenesCargaTable } from "./components/OrdenesCargaTable";
 
 export default function DespachosPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // State to hold the order being edited
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+
+  const handleCreateNew = () => {
+    setSelectedOrder(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEditOrder = (order: any) => {
+    setSelectedOrder(order);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+  };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -30,34 +46,41 @@ export default function DespachosPage() {
                 Gestión de Despachos
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
-                Orquesta y monitorea la salida de cargas en tiempo real
+                Crea, edita y monitorea órdenes de carga y manifiestos.
               </p>
             </div>
           </div>
         </div>
         <Button
-          onClick={() => setIsModalOpen(true)}
+          onClick={handleCreateNew}
           className="gap-2 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all"
           size="lg"
         >
           <PlusCircle className="h-5 w-5" />
-          Nuevo Despacho
+          Nueva Orden de Carga
         </Button>
       </div>
 
-      {/* Kanban Board */}
-      <DispatchKanban />
+      {/* Data Table */}
+      <OrdenesCargaTable onEdit={handleEditOrder} />
 
-      {/* Modal for New Dispatch */}
+      {/* Modal for New/Edit Dispatch Wizard */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Asistente de Nuevo Despacho</DialogTitle>
+        <DialogContent className="w-[95vw] max-w-[1200px] h-[90vh] p-0 flex flex-col">
+          {/* Visually hidden header for screen reader accessibility, as required by Radix UI. */}
+          <DialogHeader className="sr-only">
+            <DialogTitle>Asistente de Orden de Carga</DialogTitle>
             <DialogDescription>
-              Sigue los pasos para configurar y validar un nuevo despacho.
+              Formulario para crear o editar una orden de carga, dividido en
+              varios pasos.
             </DialogDescription>
           </DialogHeader>
-          <NewDispatchWizard closeModal={() => setIsModalOpen(false)} />
+
+          <OrdenCargaWizard
+            key={selectedOrder?.id || "new"} // Use key to force re-mount
+            closeModal={handleModalClose}
+            initialData={selectedOrder}
+          />
         </DialogContent>
       </Dialog>
     </div>

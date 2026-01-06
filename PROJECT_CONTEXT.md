@@ -62,4 +62,4 @@ La aplicación se organiza en torno a un layout principal (`src/app/dashboard/la
 - `src/components/ui/`: Componentes de UI reutilizables y de bajo nivel.
 
 ## 8. Cambios Recientes
-- **Refactorización de UI (Q4 2025):** El **"Módulo LA/FT"** se movió desde la barra de navegación principal a la sección de **Configuración -> Sistema**. Esto se hizo para limpiar la interfaz principal, reservándola para operaciones diarias y moviendo los módulos de consulta especializada a una sección de configuración avanzada. El acceso al módulo se encuentra ahora en la ruta `/dashboard/settings`.
+- **Refactorización de UI (Q4 2025):** El **"Módulo LA/FT"** se movió desde la barra de navegación principal a la sección de **Configuración -> Sistema**. Esto se hizo para limpiar la interfaz principal, reservándola para operaciones diarias y moviendo los módulos de consulta especializada a una sección de configuración avanzada, ya que no es cotidiano y posiblemente en un futuro se remueva el Módulo LA/FT por inconsistencia con el software tipo operativo. El acceso al módulo se encuentra ahora en la ruta `/dashboard/settings`.

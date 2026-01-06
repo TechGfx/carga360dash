@@ -105,9 +105,6 @@ export default function ManifestsPage() {
   const [isTransmitting, setIsTransmitting] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [printingManifest, setPrintingManifest] = useState<Manifest | null>(
-    null,
-  );
 
   const {
     register,
@@ -214,12 +211,8 @@ export default function ManifestsPage() {
     }
   };
 
-  const handlePrint = (m: Manifest) => {
-    setPrintingManifest(m);
-    setTimeout(() => {
-      window.print();
-      setPrintingManifest(null);
-    }, 500);
+  const handlePrint = (id: string) => {
+    window.open(`/print/manifests/${id}/pdf`, "_blank");
   };
 
   const formatCurrency = (val: number) =>
@@ -357,7 +350,13 @@ export default function ManifestsPage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => handlePrint(m)}
+                        onClick={() =>
+                          window.open(
+                            `/print/manifests/${m.id}/pdf`,
+                            "_blank",
+                            "noopener,noreferrer",
+                          )
+                        }
                         title="Imprimir Manifiesto"
                       >
                         <Printer className="h-4 w-4 text-muted-foreground" />
@@ -765,9 +764,6 @@ export default function ManifestsPage() {
           </div>
         </div>
       </Dialog>
-
-      {/* Componente de impresión oculto */}
-      {printingManifest && <PrintManifest data={printingManifest} />}
     </div>
   );
 }

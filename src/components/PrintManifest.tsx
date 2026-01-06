@@ -1,206 +1,251 @@
+"use client";
+
 import React from "react";
-import { Manifest } from "../types/manifest";
+import { Manifest } from "@/types/manifest";
 import { LogoFull } from "@/components/ui/logo";
-import { QrCode } from "lucide-react";
+import QRCode from "react-qr-code";
 
-interface PrintManifestProps {
-  data: Manifest | null;
-}
+// Helper para formatear moneda
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    minimumFractionDigits: 0,
+  }).format(value);
 
-export function PrintManifest({ data }: PrintManifestProps) {
-  if (!data) return null;
+// Componente para una celda de datos, para evitar repetición
+const InfoCell = ({
+  label,
+  value,
+  className = "",
+}: {
+  label: string;
+  value: React.ReactNode;
+  className?: string;
+}) => (
+  <div className={`px-2 py-1 ${className}`}>
+    <p className="text-[8px] font-bold uppercase text-gray-500">{label}</p>
+    <p className="text-sm font-semibold">{value || "N/A"}</p>
+  </div>
+);
+
+export function PrintManifest({ data }: { data: Manifest }) {
+  const fleteNeto = data.valor_flete - data.valor_anticipo;
+  const qrUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/tracking?id=${data.id}`
+      : `/tracking?id=${data.id}`;
 
   return (
-    <div className="hidden print:block fixed inset-0 bg-white z-[9999] p-8 text-black overflow-hidden left-0 top-0 w-screen h-screen">
-      {/* Print Container - A4ish */}
-      <div className="max-w-[210mm] mx-auto border-2 border-black h-full flex flex-col text-[10px] leading-tight font-sans bg-white">
-        {/* Header */}
-        <div className="border-b-2 border-black flex">
-          <div className="w-1/4 p-4 flex items-center justify-center border-r border-black">
-            <LogoFull className="scale-75 origin-center" />
+    <div
+      className="w-[210mm] min-h-[296mm] bg-white text-black font-sans p-8"
+      style={{ pageBreakAfter: "always" }}
+    >
+      <div className="flex flex-col h-full">
+        {/* 1. Encabezado Profesional */}
+        <header
+          className="grid grid-cols-12 gap-4 pb-2 border-b-2 border-black"
+          style={{ pageBreakInside: "avoid" }}
+        >
+          <div className="col-span-3 flex items-center justify-center">
+            <LogoFull className="h-16 w-auto" />
           </div>
-          <div className="w-2/4 p-2 text-center border-r border-black flex flex-col justify-center">
+          <div className="col-span-6 text-center flex flex-col justify-center">
             <h1 className="font-bold text-lg uppercase">
               Manifiesto Electrónico de Carga
             </h1>
-            <p>Resolución 001234 del Ministerio de Transporte</p>
-            <p className="font-bold mt-1">
+            <p className="text-xs">
+              Resolución 001234 del Ministerio de Transporte
+            </p>
+            <p className="font-bold text-sm mt-1">
               EMPRESA DE TRANSPORTE CARGA360 S.A.S.
             </p>
-            <p>NIT: 900.123.456-7</p>
+            <p className="text-xs">NIT: 900.123.456-7</p>
           </div>
-          <div className="w-1/4 p-2 flex flex-col justify-center gap-1 bg-gray-50">
-            <div className="flex justify-between font-bold border-b border-gray-300 pb-1">
-              <span>MANIFIESTO:</span>
+          <div className="col-span-3 text-xs space-y-1 p-2 bg-gray-50 border rounded-md">
+            <div className="flex justify-between">
+              <span className="font-bold">MANIFIESTO:</span>
               <span>{data.numero_manifiesto}</span>
             </div>
-            <div className="flex justify-between border-b border-gray-300 pb-1">
-              <span>RNDC:</span>
-              <span className="font-mono font-bold">
+            <div className="flex justify-between">
+              <span className="font-bold">RNDC:</span>
+              <span className="font-mono">
                 {data.rndc_numero_autorizacion || "PENDIENTE"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span>FECHA:</span>
+              <span className="font-bold">FECHA:</span>
               <span>{data.fecha_emision}</span>
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* Trip Info */}
-        <div className="border-b border-black grid grid-cols-4">
-          <div className="p-2 border-r border-black">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Origen
-            </span>
-            <span className="text-sm font-semibold">
-              {data.ruta_nombre?.split("-")[0] || "N/A"}
-            </span>
-          </div>
-          <div className="p-2 border-r border-black">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Destino
-            </span>
-            <span className="text-sm font-semibold">
-              {data.ruta_nombre?.split("-")[1] || "N/A"}
-            </span>
-          </div>
-          <div className="p-2 border-r border-black">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Naturaleza
-            </span>
-            <span className="uppercase">{data.naturaleza_carga}</span>
-          </div>
-          <div className="p-2">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Operación
-            </span>
-            <span className="uppercase">{data.tipo_operacion}</span>
-          </div>
-        </div>
+        {/* 2. Secciones de Datos */}
+        <section
+          className="grid grid-cols-4 border-b border-black"
+          style={{ pageBreakInside: "avoid" }}
+        >
+          <InfoCell
+            label="Origen"
+            value={data.ruta_nombre?.split("-")[0]}
+            className="border-r border-black"
+          />
+          <InfoCell
+            label="Destino"
+            value={data.ruta_nombre?.split("-")[1]}
+            className="border-r border-black"
+          />
+          <InfoCell
+            label="Naturaleza"
+            value={data.naturaleza_carga}
+            className="border-r border-black"
+          />
+          <InfoCell label="Operación" value={data.tipo_operacion} />
+        </section>
 
-        {/* Actors */}
-        <div className="border-b border-black grid grid-cols-2">
-          <div className="p-2 border-r border-black">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Remitente
-            </span>
-            <p className="uppercase font-medium">{data.remitente}</p>
-            <p className="text-[9px]">Dirección: Zona Industrial Bodega 4</p>
-          </div>
-          <div className="p-2">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Destinatario
-            </span>
-            <p className="uppercase font-medium">{data.destinatario}</p>
-            <p className="text-[9px]">Dirección: Parque Logístico Km 5</p>
-          </div>
-        </div>
+        <section
+          className="grid grid-cols-2 border-b border-black"
+          style={{ pageBreakInside: "avoid" }}
+        >
+          <InfoCell
+            label="Remitente"
+            value={
+              <div className="flex flex-col gap-0.5">
+                <span>{data.remitente}</span>
+                <span className="text-xs font-normal text-gray-600">
+                  Dirección: Zona Industrial Bodega 4
+                </span>
+              </div>
+            }
+            className="border-r border-black"
+          />
 
-        {/* Driver & Vehicle */}
-        <div className="border-b border-black bg-gray-100 p-1 font-bold text-center uppercase tracking-wider text-[9px]">
-          Información del Vehículo y Conductor
-        </div>
-        <div className="border-b border-black grid grid-cols-3">
-          <div className="p-2 border-r border-black">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Conductor
-            </span>
-            <p className="font-bold text-sm">{data.conductor_nombre}</p>
-            <p>CC: {data.conductor_cedula}</p>
-          </div>
-          <div className="p-2 border-r border-black">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Vehículo (Placa)
-            </span>
-            <p className="font-bold text-sm">{data.vehiculo_placa}</p>
-            {data.vehiculo_remolque && (
-              <p>Remolque: {data.vehiculo_remolque}</p>
-            )}
-          </div>
-          <div className="p-2">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Configuración
-            </span>
-            <p>C3S3 (Tractomula 3 Ejes)</p>
-            <p>SOAT: VIGENTE</p>
-          </div>
-        </div>
+          <InfoCell
+            label="Destinatario"
+            value={
+              <div className="flex flex-col gap-0.5">
+                <span>{data.destinatario}</span>
+                <span className="text-xs font-normal text-gray-600">
+                  Dirección: Parque Logístico Km 5
+                </span>
+              </div>
+            }
+          />
+        </section>
 
-        {/* Cargo Details */}
-        <div className="flex-1 p-4 border-b border-black">
-          <span className="block font-bold text-[8px] uppercase text-gray-500 mb-2">
+        <section style={{ pageBreakInside: "avoid" }}>
+          <div className="text-center font-bold p-1 bg-gray-100 border-b border-black text-xs">
+            INFORMACIÓN DEL VEHÍCULO Y CONDUCTOR
+          </div>
+
+          <div className="grid grid-cols-3 border-b border-black">
+            <InfoCell
+              label="Conductor"
+              value={
+                <div className="flex flex-col gap-0.5">
+                  <span>{data.conductor_nombre}</span>
+                  <span className="text-xs font-normal text-gray-600">
+                    CC: {data.conductor_cedula}
+                  </span>
+                </div>
+              }
+              className="border-r border-black"
+            />
+
+            <InfoCell
+              label="Vehículo (Placa)"
+              value={
+                <div className="flex flex-col gap-0.5">
+                  <span>{data.vehiculo_placa}</span>
+                  {data.vehiculo_remolque && (
+                    <span className="text-xs font-normal text-gray-600">
+                      Remolque: {data.vehiculo_remolque}
+                    </span>
+                  )}
+                </div>
+              }
+              className="border-r border-black"
+            />
+
+            <InfoCell
+              label="Configuración"
+              value={
+                <div className="flex flex-col gap-0.5">
+                  <span>C3S3 (Tractomula 3 Ejes)</span>
+                  <span className="text-xs font-normal text-gray-600">
+                    SOAT: VIGENTE
+                  </span>
+                </div>
+              }
+            />
+          </div>
+        </section>
+
+        {/* 3. Tabla de Carga */}
+        <section className="flex-grow py-4 border-b border-black">
+          <p className="font-bold text-xs uppercase mb-2">
             Descripción de la Mercancía
-          </span>
-          <div className="border border-gray-300 rounded p-2 min-h-[100px]">
+          </p>
+          <div className="border p-2 rounded-md min-h-[80mm]">
             <p className="uppercase">{data.descripcion_carga}</p>
-            <p className="mt-2 text-gray-500 italic">
+            <p className="text-gray-500 italic mt-4 text-[9px]">
               "Se transporta mercancía bajo responsabilidad del propietario
-              según guia de remisión adjunta."
+              según guía de remisión adjunta."
             </p>
           </div>
-        </div>
+        </section>
 
-        {/* Financials */}
-        <div className="border-b border-black grid grid-cols-3">
-          <div className="p-2 border-r border-black bg-gray-50">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Valor Flete
-            </span>
-            <span className="text-lg font-bold font-mono block text-right">
-              ${new Intl.NumberFormat("es-CO").format(data.valor_flete)}
-            </span>
+        {/* 4. Totales Financieros */}
+        <section
+          className="border-b-2 border-black grid grid-cols-3"
+          style={{ pageBreakInside: "avoid" }}
+        >
+          <div className="p-2 text-right bg-gray-50 border-r border-black">
+            <p className="font-bold text-[9px] uppercase">Valor Flete</p>
+            <p className="font-mono font-bold text-base">
+              {formatCurrency(data.valor_flete)}
+            </p>
           </div>
-          <div className="p-2 border-r border-black bg-gray-50">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Anticipo
-            </span>
-            <span className="text-lg font-bold font-mono block text-right">
-              ${new Intl.NumberFormat("es-CO").format(data.valor_anticipo)}
-            </span>
+          <div className="p-2 text-right bg-gray-50 border-r border-black">
+            <p className="font-bold text-[9px] uppercase">Anticipo</p>
+            <p className="font-mono font-bold text-base">
+              {formatCurrency(data.valor_anticipo)}
+            </p>
           </div>
-          <div className="p-2 bg-gray-100">
-            <span className="block font-bold text-[8px] uppercase text-gray-500">
-              Saldo a Pagar
-            </span>
-            <span className="text-lg font-bold font-mono block text-right text-black">
-              ${new Intl.NumberFormat("es-CO").format(data.valor_neto_pagar)}
-            </span>
+          <div className="p-2 text-right bg-gray-200">
+            <p className="font-bold text-[9px] uppercase">Flete Neto</p>
+            <p className="font-mono font-bold text-base">
+              {formatCurrency(fleteNeto)}
+            </p>
           </div>
-        </div>
+        </section>
 
-        {/* Signatures & QR */}
-        <div className="grid grid-cols-3 h-32">
-          <div className="border-r border-black p-4 flex flex-col justify-end items-center">
-            <div className="border-t border-black w-3/4 mb-1"></div>
-            <span className="text-[8px] uppercase">
-              Firma Empresa Transporte
-            </span>
+        {/* 5. Firmas y QR */}
+        <footer
+          className="mt-auto pt-4 grid grid-cols-3 gap-4 text-center"
+          style={{ pageBreakInside: "avoid" }}
+        >
+          <div className="pt-16 border-t border-black text-[9px]">
+            Firma Empresa Transporte
           </div>
-          <div className="border-r border-black p-4 flex flex-col justify-end items-center">
-            <div className="border-t border-black w-3/4 mb-1"></div>
-            <span className="text-[8px] uppercase">Firma Conductor</span>
-            <span className="text-[7px] text-gray-500">
-              Acepto condiciones de transporte
-            </span>
+          <div className="pt-16 border-t border-black text-[9px]">
+            Firma Conductor
           </div>
-          <div className="p-2 flex flex-col items-center justify-center">
-            <div className="h-20 w-20 bg-white border-2 border-black flex items-center justify-center">
-              <QrCode className="h-16 w-16" />
+          <div className="flex flex-col items-center justify-end">
+            <div className="h-20 w-20">
+              <QRCode
+                value={qrUrl}
+                size={80}
+                level="Q"
+                viewBox="0 0 256 256"
+                className="w-full h-auto"
+              />
             </div>
-            <span className="text-[7px] mt-1 text-center font-mono">
-              Validación RNDC
-              <br />
-              {data.id.split("-")[0]}
-            </span>
+            <p className="font-mono text-[8px] mt-1">
+              ID: {data.id.slice(0, 8)}
+            </p>
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="bg-black text-white p-1 text-center text-[8px]">
-          Documento generado por Carga360 Platform - Copia válida para tránsito
-          nacional según decreto 123/2023.
-        </div>
+        </footer>
       </div>
     </div>
   );

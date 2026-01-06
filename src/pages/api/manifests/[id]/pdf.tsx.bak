@@ -1,0 +1,40 @@
+import type { NextApiRequest, NextApiResponse } from "next";
+import React from "react";
+import { pdf } from "@react-pdf/renderer";
+import ManifestPDF from "@/components/pdf/ManifestPDF";
+import { getManifestById } from "@/lib/services/manifests";
+
+console.log("ManifestPDF is:", ManifestPDF);
+
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
+  try {
+    const { id } = req.query;
+
+    console.log("PDF request id:", id);
+
+    const manifest = await getManifestById(id as string);
+
+    console.log("Manifest data:", manifest);
+
+    const document = <ManifestPDF data={manifest} />;
+
+    const buffer = await pdf(document).toBuffer();
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename=manifiesto-${id}.pdf`,
+    );
+
+    res.send(buffer);
+  } catch (error) {
+    console.error("PDF ERROR REAL:", error);
+    res.status(500).json({
+      error: "Error generando PDF",
+      details: String(error),
+    });
+  }
+}
